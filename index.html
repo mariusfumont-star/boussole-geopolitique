@@ -807,7 +807,7 @@ QX("Conflits et territoires", [
 ["Selon l’ONU, quel pays soutient la rébellion du M23 en RD Congo ?",["Rwanda","Ouganda","Burundi","Angola"],"Kigali conteste ces accusations."],
 ["Quels pays se disputent les îles Senkaku ?",["Japon et Chine","Japon et Corée du Sud","Chine et Philippines","Vietnam et Chine"],"Contrôlées par le Japon, revendiquées par Pékin et Taipei."]
 ]);
-QX("Actualité 2026", [
+QX("Actualité", [
 ["Quel pays est entré dans la zone euro le 1er janvier 2026 ?",["Bulgarie","Roumanie","Pologne","Hongrie"],"Il en est le 21e membre."],
 ["Qui dirige le gouvernement israélien formé en décembre 2026 ?",["Gadi Eisenkot","Benyamin Netanyahou","Yaïr Lapid","Benny Gantz"],"Yaïr Lapid y est ministre des Affaires étrangères."],
 ["Dans quel Land allemand l’AfD dirige-t-elle le gouvernement depuis décembre 2026 ?",["Saxe-Anhalt","Bavière","Thuringe","Saxe"],"Une première pour ce parti d’extrême droite."],
@@ -1173,6 +1173,11 @@ fetch("veille.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(
     VEILLE.length = 0; d.articles.forEach(x => VEILLE.push(x));
     if(d.maj){ VEILLE_MAJ = d.maj; $("#majline").textContent = "MAJ " + d.maj; }
     renderVeille();
+  }
+  if(d && Array.isArray(d.quiz)){
+    const deja = new Set(QUIZ.map(q => q.q));
+    d.quiz.forEach(q => { if(q && q.q && Array.isArray(q.r) && q.r.length >= 2 && !deja.has(q.q)){ QUIZ.push({ t:"Actualité", q:q.q, r:q.r, b:(q.b|0), e:q.e || "" }); deja.add(q.q); } });
+    if($("#v-quiz").classList.contains("on") && !quizState) renderQuizHome();
   }
 }).catch(() => {});
 if("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent/.test(location.hostname)){

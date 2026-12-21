@@ -15,5 +15,10 @@ Créé par Grégory FUMONT.
 ```json
 { "maj": "21 décembre 2026",
   "articles": [ { "date": "AAAA-MM-JJ", "region": "Europe | Moyen-Orient | Asie-Pacifique | Afrique | Amériques | Arctique",
-                  "titre": "…", "texte": "…", "pourquoi": "…", "sources": [["Nom", "https://…"]] } ] }
+                  "titre": "…", "texte": "…", "pourquoi": "…", "sources": [["Nom", "https://…"]] } ],
+  "quiz": [ { "date": "AAAA-MM-JJ", "q": "Question ?", "r": ["bonne réponse", "leurre", "leurre", "leurre"], "b": 0, "e": "Explication" } ] }
+```
+
+Les questions de `quiz` s’ajoutent au thème « Actualité » du quiz (la bonne réponse est toujours en premier : l’appli mélange l’ordre).
+```
 ```

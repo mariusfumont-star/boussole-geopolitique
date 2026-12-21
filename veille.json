@@ -126,5 +126,43 @@
     ]
    ]
   }
+ ],
+ "quiz": [
+  {
+   "date": "2026-12-21",
+   "q": "Quel pays n’a pas signé la déclaration finale du G20 de Miami en décembre 2026 ?",
+   "r": [
+    "Brésil",
+    "Inde",
+    "Chine",
+    "Afrique du Sud"
+   ],
+   "b": 0,
+   "e": "Tous les autres participants s’y sont associés ; l’Afrique du Sud, elle, avait été exclue du sommet."
+  },
+  {
+   "date": "2026-12-21",
+   "q": "Quel pays préside le G20 en 2027 ?",
+   "r": [
+    "Royaume-Uni",
+    "Brésil",
+    "Japon",
+    "Canada"
+   ],
+   "b": 0,
+   "e": "Le prochain sommet est prévu à Manchester en novembre 2027."
+  },
+  {
+   "date": "2026-12-21",
+   "q": "Dans quelle ville le quartier général des FSR a-t-il été bombardé par l’armée soudanaise le 15 décembre 2026 ?",
+   "r": [
+    "Nyala",
+    "Khartoum",
+    "Port-Soudan",
+    "El-Fasher"
+   ],
+   "b": 0,
+   "e": "Nyala, au Darfour, est un bastion des Forces de soutien rapide."
+  }
  ]
 }
