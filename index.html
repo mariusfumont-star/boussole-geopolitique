@@ -30,7 +30,7 @@ main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;
 h2{font-size:21px;margin:4px 0 4px}
 .sub{color:var(--mut);font-size:14px;margin-bottom:12px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-width:0;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav button.on{color:var(--acc)}
 /* carte */
@@ -140,6 +140,14 @@ details.acc .ex{background:var(--bg);border-radius:10px;padding:9px 11px;color:v
 details.acc .ex b{color:var(--acc)}
 details.acc .facts{margin:0 14px 12px}
 details.acc .btn{width:calc(100% - 28px)}
+.duo{display:block;font-size:22px;letter-spacing:2px;margin-bottom:2px}
+.tg{display:inline-flex;gap:2px;vertical-align:middle;margin:0 3px}
+.tg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.vs{display:grid;gap:8px}
+@media(min-width:600px){.vs{grid-template-columns:1fr 1fr}}
+.vs div{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
+.vs span{display:block;font-size:12.5px;color:var(--acc);font-weight:700;margin-bottom:4px}
+.cle{font-size:14px;border-left:3px solid var(--acc);padding:4px 0 4px 10px}
 .credit{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px}
 .credit b{color:var(--txt)}
 </style>
@@ -171,6 +179,13 @@ details.acc .btn{width:calc(100% - 28px)}
     <div class="grid" id="gridF"></div>
   </section>
 
+  <section id="v-relations" class="view">
+    <h2>Les relations entre pays</h2>
+    <p class="sub">Qui fait quoi face à qui ? Pour chaque grand face-à-face, la stratégie de chaque camp envers l’autre, du plus tendu au plus apaisé.</p>
+    <div class="chips" id="chipsR"></div>
+    <div id="listR"></div>
+  </section>
+
   <section id="v-comprendre" class="view">
     <h2>Comprendre</h2>
     <p class="sub" style="margin-bottom:8px">Notions de géostratégie, points stratégiques et grandes alliances.</p>
@@ -198,6 +213,7 @@ details.acc .btn{width:calc(100% - 28px)}
 <nav>
   <button data-v="carte" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Carte</button>
   <button data-v="fiches"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Fiches</button>
+  <button data-v="relations"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Relations</button>
   <button data-v="comprendre"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.8L21 9.6l-4.8 4.3 1.3 6.3L12 17l-5.5 3.2 1.3-6.3L3 9.6l6.4-.8z"/></svg>Comprendre</button>
   <button data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Quiz</button>
   <button data-v="veille"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Veille</button>
@@ -563,6 +579,118 @@ QUIZ.push(
 { q:"Le « dilemme de Malacca » concerne surtout…", r:["La Chine","Le Japon","L’Inde","L’Australie"], b:0, e:"Une grande part du pétrole importé par Pékin passe par ce détroit facilement bloquable." }
 );
 
+/* type : Rivalité | Conflit armé | Partenariat | Relation ambivalente ; tension 1 (calme) à 5 (guerre) */
+const RELATIONS = [
+{id:"usa-chine",a:"usa",b:"chine",titre:"États-Unis – Chine",type:"Rivalité",tension:4,
+ resume:"La grande rivalité du XXIe siècle : la puissance établie face à la puissance montante. Les deux économies restent pourtant très liées.",
+ sa:"Freiner la montée technologique chinoise (interdiction d’exporter les puces les plus avancées), imposer des droits de douane, renforcer les alliances en Asie (Japon, Philippines, Australie, Quad, AUKUS) et soutenir Taïwan sans le reconnaître.",
+ sb:"Devenir autonome en technologies clés, contrôler les métaux critiques (terres rares) dont l’Occident dépend, attendre que l’usure américaine joue en sa faveur et diviser les alliés des États-Unis en leur offrant des accords commerciaux.",
+ coop:"Commerce encore massif, trêves commerciales, sommets Xi–Trump de l’automne 2026, dialogue sur le risque nucléaire.",
+ cle:"Ni guerre ni paix : une compétition longue, où chacun cherche à réduire sa dépendance à l’autre sans rompre."},
+{id:"russie-otan",a:"russie",b:"usa",bLabel:"OTAN et Occident",bFlag:"🌐",pays:["russie","usa","france","allemagne","ukraine"],titre:"Russie – OTAN et Occident",type:"Rivalité",tension:5,
+ resume:"Depuis l’invasion de l’Ukraine en 2022, la Russie et les pays occidentaux sont dans une confrontation indirecte, sans affrontement militaire direct.",
+ sa:"Diviser les Occidentaux, user leur soutien à l’Ukraine dans la durée, brandir la menace nucléaire, mener une guerre hybride (sabotages, drones, cyberattaques, désinformation) et contourner les sanctions avec l’aide de la Chine, de l’Inde et de la « flotte fantôme ».",
+ sb:"Sanctions économiques, gel des avoirs russes, aide militaire à l’Ukraine, renforcement du flanc est de l’OTAN (Pologne, pays baltes) et réarmement européen, tout en évitant une guerre directe avec une puissance nucléaire.",
+ coop:"Quasi inexistante ; canaux diplomatiques maintenus surtout par Washington pour négocier sur l’Ukraine.",
+ cle:"Une logique de guerre froide : dissuasion, sanctions et guerre par procuration."},
+{id:"russie-ukraine",a:"russie",b:"ukraine",titre:"Russie – Ukraine",type:"Conflit armé",tension:5,
+ resume:"Guerre ouverte depuis février 2022, après l’annexion de la Crimée en 2014.",
+ sa:"Guerre d’usure : grignoter le terrain dans l’est, frapper les infrastructures énergétiques et les villes pour épuiser le pays, et obtenir par la négociation une neutralité de l’Ukraine et la reconnaissance de ses conquêtes.",
+ sb:"Tenir le front, frapper en profondeur en Russie (raffineries, dépôts, navires) grâce aux drones, maintenir le soutien occidental et n’accepter un cessez-le-feu qu’avec de solides garanties de sécurité.",
+ coop:"Échanges de prisonniers, négociations ponctuelles par l’intermédiaire des États-Unis, de la Turquie ou du Golfe.",
+ cle:"Chaque camp mise sur l’épuisement de l’autre ; la question des garanties de sécurité bloque la paix."},
+{id:"chine-taiwan",a:"chine",b:"taiwan",titre:"Chine – Taïwan",type:"Rivalité",tension:4,
+ resume:"Pékin considère Taïwan comme une province à « réunifier », au besoin par la force ; Taïwan fonctionne comme un État indépendant de fait.",
+ sa:"Pression en « zone grise » : manœuvres militaires simulant un blocus, incursions aériennes quotidiennes, isolement diplomatique (débaucher les rares pays qui reconnaissent Taipei), pressions économiques et influence sur l’opinion taïwanaise.",
+ sb:"Rendre une invasion trop coûteuse (« stratégie du porc-épic » : missiles, drones, défense côtière), rester indispensable au monde grâce aux puces électroniques et éviter toute déclaration formelle d’indépendance qui servirait de prétexte.",
+ coop:"Liens économiques importants, entreprises taïwanaises implantées sur le continent.",
+ cle:"Le statu quo arrange tout le monde, mais chacun craint que l’autre le rompe."},
+{id:"iran-israel",a:"iran",b:"israel",bLabel:"Israël et États-Unis",pays:["iran","israel","usa","arabie"],titre:"Iran – Israël et États-Unis",type:"Conflit armé",tension:5,
+ resume:"Longtemps menée par alliés interposés, la confrontation est devenue une guerre ouverte en février 2026.",
+ sa:"Riposter par missiles et drones, bloquer le détroit d’Ormuz pour faire monter le prix de l’énergie mondiale, activer ses alliés (Houthis, milices irakiennes) et utiliser son programme nucléaire comme moyen de pression.",
+ sb:"Frapper les capacités militaires et nucléaires iraniennes, éliminer des dirigeants, protéger la navigation dans le Golfe et rallier les monarchies arabes inquiètes de l’Iran.",
+ coop:"Aucune directe ; médiations du sultanat d’Oman et du Qatar.",
+ cle:"Une guerre régionale dont l’enjeu mondial est l’énergie, via Ormuz."},
+{id:"israel-palestine",a:"israel",b:"palestine",bLabel:"Palestiniens",titre:"Israël – Palestiniens",type:"Conflit armé",tension:4,
+ resume:"Conflit vieux de plus de 75 ans, au cœur du Moyen-Orient. Cessez-le-feu fragile à Gaza depuis octobre 2025.",
+ sa:"Priorité à la sécurité : démanteler le Hamas, contrôler les frontières de Gaza, poursuivre la colonisation en Cisjordanie (selon les gouvernements), normaliser ses relations avec les pays arabes sans attendre un État palestinien.",
+ sb:"Pour l’Autorité palestinienne : obtenir un État par la diplomatie, les reconnaissances internationales et les tribunaux internationaux. Pour le Hamas : la lutte armée. Les deux camps palestiniens sont rivaux.",
+ coop:"Coordination sécuritaire entre Israël et l’Autorité palestinienne en Cisjordanie, travailleurs palestiniens en Israël.",
+ cle:"La division palestinienne et la question des colonies rendent la solution à deux États très difficile."},
+{id:"arabie-iran",a:"arabie",b:"iran",titre:"Arabie saoudite – Iran",type:"Rivalité",tension:4,
+ resume:"Rivalité pour le leadership du monde musulman et du Golfe, souvent lue comme une opposition sunnites contre chiites.",
+ sa:"S’appuyer sur la protection américaine, acheter des armes, contrer l’influence iranienne au Yémen, au Liban et en Irak, et tenter l’apaisement diplomatique (accord de 2023 sous médiation chinoise).",
+ sb:"Encercler l’Arabie par ses alliés (Houthis au Yémen, milices en Irak), menacer ses installations pétrolières et la navigation, tout en gardant un canal de dialogue.",
+ coop:"Relations diplomatiques rétablies en 2023, mises à rude épreuve par la guerre de 2026.",
+ cle:"Une rivalité par alliés interposés, aujourd’hui ravivée par les frappes sur le Golfe."},
+{id:"inde-chine",a:"inde",b:"chine",titre:"Inde – Chine",type:"Rivalité",tension:3,
+ resume:"Les deux pays les plus peuplés du monde se disputent une frontière himalayenne et l’influence en Asie.",
+ sa:"Se rapprocher des États-Unis et du Japon (Quad) sans s’aligner, attirer les usines qui quittent la Chine, renforcer sa marine dans l’océan Indien et soutenir ses voisins face aux prêts chinois.",
+ sb:"Soutenir le Pakistan, rival de l’Inde, développer des ports autour de l’Inde (« collier de perles »), garder l’avantage militaire à la frontière.",
+ coop:"Commerce important, présence commune aux BRICS et à l’OCS, accord de désescalade frontalière en 2024.",
+ cle:"Des rivaux qui coopèrent dans les forums du Sud global."},
+{id:"inde-pakistan",a:"inde",b:null,bLabel:"Pakistan",bFlag:"🇵🇰",pays:["inde"],titre:"Inde – Pakistan",type:"Rivalité",tension:4,
+ resume:"Deux puissances nucléaires en conflit depuis 1947, surtout autour du Cachemire. Brève crise armée en mai 2025.",
+ sa:"Riposter militairement aux attentats attribués à des groupes basés au Pakistan, isoler diplomatiquement Islamabad, user de leviers comme le partage des eaux de l’Indus.",
+ sb:"Pour le Pakistan : s’appuyer sur la Chine, sa dissuasion nucléaire et sur la diplomatie pour internationaliser la question du Cachemire.",
+ coop:"Très limitée ; cessez-le-feu fragiles.",
+ cle:"La dissuasion nucléaire empêche une guerre totale mais pas les crises."},
+{id:"japon-chine",a:"japon",b:"chine",titre:"Japon – Chine",type:"Rivalité",tension:3,
+ resume:"Voisins et partenaires commerciaux majeurs, mais rivaux stratégiques marqués par l’histoire.",
+ sa:"Renforcer l’alliance américaine, doubler le budget de défense, multiplier les partenariats (Philippines, Australie, Inde) et considérer qu’une crise à Taïwan le concerne directement.",
+ sb:"Pression autour des îles Senkaku, rappel du passé militariste japonais, pressions économiques ponctuelles.",
+ coop:"Commerce et investissements très importants.",
+ cle:"Une interdépendance économique doublée d’une méfiance militaire."},
+{id:"coreen-usa",a:"coree-nord",b:"usa",bLabel:"États-Unis et Corée du Sud",pays:["coree-nord","usa","japon"],titre:"Corée du Nord – États-Unis et Corée du Sud",type:"Rivalité",tension:4,
+ resume:"Techniquement, la guerre de Corée (1950-1953) ne s’est jamais conclue par un traité de paix.",
+ sa:"Faire accepter son statut nucléaire, tester des missiles pour être pris au sérieux, se rapprocher de la Russie (soldats et munitions contre technologie et argent).",
+ sb:"Dissuasion avec la Corée du Sud et le Japon, exercices militaires communs, sanctions internationales, alternance entre fermeté et offres de dialogue.",
+ coop:"Quasi nulle depuis l’échec des sommets de 2018-2019.",
+ cle:"Pyongyang utilise l’arme nucléaire comme assurance-vie du régime."},
+{id:"usa-venezuela",a:"usa",b:"venezuela",titre:"États-Unis – Venezuela",type:"Relation ambivalente",tension:2,
+ resume:"Après des années de sanctions, les États-Unis ont capturé Nicolás Maduro en janvier 2026 et encadrent désormais la transition.",
+ sa:"Pour Washington : stabiliser le pays, relancer le pétrole au profit des marchés, limiter l’influence chinoise et russe et contrôler les flux migratoires et le narcotrafic.",
+ sb:"Pour le gouvernement intérimaire : coopérer avec Washington pour obtenir la levée des sanctions et restructurer la dette, tout en ménageant la base chaviste.",
+ coop:"Relations diplomatiques rétablies en mars 2026, accords pétroliers, dialogue avec l’opposition.",
+ cle:"Une tutelle de fait, qui divise au Venezuela comme en Amérique latine."},
+{id:"usa-groenland",a:"usa",b:"groenland",bLabel:"Groenland et Danemark",titre:"États-Unis – Groenland et Danemark",type:"Relation ambivalente",tension:2,
+ resume:"Alliés au sein de l’OTAN, mais Washington a exprimé la volonté d’acquérir l’île.",
+ sa:"Pour Washington : sécuriser l’Arctique face à la Russie et à la Chine, accéder aux minerais, renforcer la base de Pituffik, par la pression diplomatique et économique.",
+ sb:"Pour Nuuk et Copenhague : refuser toute vente, rappeler le droit des Groenlandais à décider eux-mêmes, renforcer la présence danoise et chercher le soutien européen.",
+ coop:"Alliance OTAN, coopération militaire historique.",
+ cle:"Un différend entre alliés qui inquiète l’Europe."},
+{id:"france-sahel",a:"france",b:"sahel",bLabel:"Juntes du Sahel",titre:"France – Sahel (AES)",type:"Relation ambivalente",tension:3,
+ resume:"Après dix ans d’opérations militaires (Serval puis Barkhane), la France a été poussée au départ du Mali, du Burkina Faso et du Niger entre 2022 et 2023.",
+ sa:"Pour Paris : réduire et discrétiser sa présence militaire en Afrique, privilégier des partenariats à la demande des États, miser sur l’économie, la culture et la jeunesse.",
+ sb:"Pour les juntes : affirmer leur souveraineté en rompant avec l’ancienne puissance coloniale, s’appuyer sur la Russie et la Turquie, mobiliser un discours anti-français populaire.",
+ coop:"Fortement réduite ; liens humains et diasporas maintenus.",
+ cle:"Le symbole d’un recul de l’influence occidentale en Afrique."},
+{id:"rdc-rwanda",a:"rdc",b:null,bLabel:"Rwanda",bFlag:"🇷🇼",pays:["rdc"],titre:"RD Congo – Rwanda",type:"Conflit armé",tension:4,
+ resume:"Dans l’est de la RDC, riche en minerais, la rébellion du M23 est soutenue par le Rwanda selon les experts de l’ONU, ce que Kigali conteste.",
+ sa:"Pour Kinshasa : dénoncer le Rwanda dans les instances internationales, obtenir des sanctions, nouer des accords miniers avec les États-Unis en échange d’un appui sécuritaire.",
+ sb:"Pour Kigali : présenter son action comme une lutte contre des groupes armés hostiles aux Tutsis (FDLR), et peser sur une région riche en minerais.",
+ coop:"Accord de paix signé à Washington en juin 2025, appliqué lentement.",
+ cle:"Une guerre où sécurité, identités et minerais sont étroitement mêlés."},
+{id:"turquie-russie",a:"turquie",b:"russie",titre:"Turquie – Russie",type:"Relation ambivalente",tension:2,
+ resume:"Rivaux historiques, mais partenaires pragmatiques : ils s’opposent en Syrie ou dans le Caucase tout en commerçant beaucoup.",
+ sa:"Pour Ankara : rester dans l’OTAN tout en refusant les sanctions contre Moscou, contrôler les détroits, se poser en médiateur et profiter du commerce et du gaz russes.",
+ sb:"Pour Moscou : garder la Turquie comme porte d’entrée vers l’économie mondiale et diviser l’OTAN.",
+ coop:"Gaz (TurkStream), centrale nucléaire d’Akkuyu, tourisme, médiation sur les céréales.",
+ cle:"L’exemple type du « multi-alignement »."},
+{id:"chine-afrique",a:"chine",b:null,bLabel:"Afrique",bFlag:"🌍",pays:["chine","afsud","rdc","sahel"],titre:"Chine – Afrique",type:"Partenariat",tension:1,
+ resume:"La Chine est devenue le premier partenaire commercial du continent africain.",
+ sa:"Prêts et grands chantiers (ports, routes, chemins de fer), accès aux minerais, présence diplomatique dans tous les pays, sans conditions politiques affichées.",
+ sb:"Pour les États africains : diversifier leurs partenaires, financer leurs infrastructures, mais aussi négocier face au risque de surendettement.",
+ coop:"Forum Chine-Afrique (FOCAC) tous les trois ans.",
+ cle:"Un partenariat d’intérêts, critiqué par certains pour la dette qu’il crée."}
+];
+
+QUIZ.push(
+{ q:"Qu’appelle-t-on la « stratégie du porc-épic » ?", r:["Rendre une invasion trop coûteuse pour l’agresseur","Attaquer le premier par surprise","S’allier avec tous ses voisins","Fermer ses frontières au commerce"], b:0, e:"C’est la stratégie de défense de Taïwan face à la Chine." },
+{ q:"Quand la guerre de Corée s’est-elle conclue par un traité de paix ?", r:["Jamais : seul un armistice a été signé en 1953","En 1953","En 1991","En 2018"], b:0, e:"Les deux Corées restent techniquement en guerre." },
+{ q:"Quel pays a servi de médiateur au rapprochement Arabie saoudite–Iran en 2023 ?", r:["La Chine","Les États-Unis","La France","La Russie"], b:0, e:"Un succès diplomatique notable pour Pékin au Moyen-Orient." }
+);
+
 </script>
 <script>
 (function(){
@@ -617,6 +745,7 @@ function openFiche(id){
     ${STRAT[f.id] ? `<div class="sec">Sa stratégie</div>
     <div class="strat"><div><span>🎯 Objectifs</span>${esc(STRAT[f.id].obj)}</div><div><span>🛠️ Moyens</span>${esc(STRAT[f.id].moy)}</div><div><span>🎛️ Leviers d’influence</span>${esc(STRAT[f.id].lev)}</div></div>` : ""}
     ${POINTS.some(p => p.fiche === f.id) ? `<div class="sec">Points stratégiques liés</div><div class="kw">${POINTS.filter(p => p.fiche === f.id).map(p => `<span class="plink" data-p="${p.id}">⚓ ${esc(p.nom)}</span>`).join("")}</div>` : ""}
+    ${RELATIONS.some(r => relPays(r).includes(f.id)) ? `<div class="sec">Ses relations clés</div><div class="kw">${RELATIONS.filter(r => relPays(r).includes(f.id)).map(r => `<span class="plink" data-rel="${r.id}">⇄ ${esc(r.titre)}</span>`).join("")}</div>` : ""}
     <div class="sec">Alliés et partenaires</div>
     <p style="font-size:14.5px">${esc(f.allies)}</p>
     <div class="sec">Dernière actualité</div>
@@ -628,7 +757,8 @@ function openFiche(id){
   document.body.style.overflow = "hidden";
   $("#pan .close").onclick = closeFiche;
   $("#tomap").onclick = () => { closeFiche(); go("carte"); focusCountry(f); };
-  document.querySelectorAll("#pan .plink").forEach(s => s.onclick = () => openPoint(s.dataset.p));
+  document.querySelectorAll("#pan .plink[data-p]").forEach(s => s.onclick = () => openPoint(s.dataset.p));
+  document.querySelectorAll("#pan .plink[data-rel]").forEach(s => s.onclick = () => showRelation(s.dataset.rel));
   $("#pan").scrollTop = 0;
 }
 const byPt = {}; POINTS.forEach(p => byPt[p.id] = p);
@@ -823,6 +953,38 @@ function startFlash(){
   show();
 }
 
+/* ---------- relations ---------- */
+const relPays = r => r.pays || [r.a, r.b].filter(Boolean);
+const side = (id, label, flag) => { const f = id && byId[id]; return { nom: label || (f ? f.nom : ""), fl: flag || (f ? f.drapeau : "🌐") }; };
+const TCOL = ["", "#3fb68b", "#8fc56b", "#e8a33d", "#e9774a", "#e0566b"];
+const TLAB = ["", "Apaisée", "Calme", "Tendue", "Très tendue", "Guerre ou quasi-guerre"];
+let filtreR = "Toutes", openRel = null;
+function relCard(r, open){
+  const A = side(r.a), B = side(r.b, r.bLabel, r.bFlag);
+  return `<details class="acc rel" id="rel-${r.id}" ${open?"open":""}>
+    <summary><span class="duo">${A.fl} ⇄ ${B.fl}</span>${esc(r.titre)}
+      <small>${esc(r.type)} · <span class="tg">${[1,2,3,4,5].map(i => `<i style="background:${i<=r.tension?TCOL[r.tension]:"var(--line)"}"></i>`).join("")}</span> ${TLAB[r.tension]}</small></summary>
+    <p>${esc(r.resume)}</p>
+    <div class="vs">
+      <div><span>${A.fl} ${esc(A.nom)} → ${esc(B.nom)} : sa stratégie</span>${esc(r.sa)}</div>
+      <div><span>${B.fl} ${esc(B.nom)} → ${esc(A.nom)} : sa stratégie</span>${esc(r.sb)}</div>
+    </div>
+    <div class="ex"><b>Ce qui les relie encore :</b> ${esc(r.coop)}</div>
+    <div class="cle">💡 <b>À retenir :</b> ${esc(r.cle)}</div>
+  </details>`;
+}
+function renderRelations(){
+  const ids = [...new Set(RELATIONS.flatMap(relPays))].filter(id => byId[id]).sort((x,y) => byId[x].nom.localeCompare(byId[y].nom, "fr"));
+  $("#chipsR").innerHTML = [`<button class="chip ${filtreR==="Toutes"?"on":""}" data-r="Toutes">Toutes</button>`, ...ids.map(id => `<button class="chip ${filtreR===id?"on":""}" data-r="${id}">${byId[id].drapeau} ${esc(byId[id].nom)}</button>`)].join("");
+  document.querySelectorAll("#chipsR .chip").forEach(c => c.onclick = () => { filtreR = c.dataset.r; openRel = null; renderRelations(); });
+  const list = RELATIONS.filter(r => filtreR === "Toutes" || relPays(r).includes(filtreR)).sort((x,y) => y.tension - x.tension);
+  $("#listR").innerHTML = list.map(r => relCard(r, r.id === openRel)).join("");
+}
+function showRelation(id){
+  closeFiche(); filtreR = "Toutes"; openRel = id; go("relations"); renderRelations();
+  const el = document.getElementById("rel-"+id); if(el) setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"start"}), 60);
+}
+
 /* ---------- comprendre ---------- */
 let ongletC = "Notions";
 function renderComprendre(){
@@ -860,7 +1022,7 @@ function renderVeille(){
 
 /* ---------- démarrage ---------- */
 let VEILLE_MAJ = MAJ;
-renderFiches(); renderVeille(); renderComprendre(); initMap();
+renderFiches(); renderVeille(); renderComprendre(); renderRelations(); initMap();
 fetch("veille.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(d => {
   if(d && Array.isArray(d.articles) && d.articles.length){
     VEILLE.length = 0; d.articles.forEach(x => VEILLE.push(x));
