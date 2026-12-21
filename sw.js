@@ -1,4 +1,4 @@
-const C="boussole-v2";
+const C="boussole-v3";
 const CORE=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png",
 "https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js","https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js",
 "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"];
