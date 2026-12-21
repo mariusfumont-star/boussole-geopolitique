@@ -51,6 +51,8 @@ nav button.on{color:var(--acc)}
 /* cartes / listes */
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip small{opacity:.65;font-size:11px;margin-left:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--bg2);color:var(--txt);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:600}
 .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:15px;margin-bottom:10px}
@@ -691,6 +693,130 @@ QUIZ.push(
 { q:"Quel pays a servi de médiateur au rapprochement Arabie saoudite–Iran en 2023 ?", r:["La Chine","Les États-Unis","La France","La Russie"], b:0, e:"Un succès diplomatique notable pour Pékin au Moyen-Orient." }
 );
 
+const QX = (t, list) => list.forEach(([q, r, e]) => QUIZ.push({ t, q, r, b:0, e }));
+QX("Histoire", [
+["En quelle année le mur de Berlin est-il tombé ?",["1989","1991","1985","1961"],"Le 9 novembre 1989, prélude à la réunification allemande en 1990."],
+["Quand l’URSS a-t-elle été dissoute ?",["Décembre 1991","Novembre 1989","Août 1968","Mars 1985"],"Quinze États indépendants sont nés de sa disparition."],
+["Quel traité a fondé la Communauté économique européenne en 1957 ?",["Le traité de Rome","Le traité de Maastricht","Le traité de Lisbonne","Le traité de Paris"],"Signé par six pays, dont la France et l’Allemagne de l’Ouest."],
+["Quel traité a créé l’Union européenne en 1992 ?",["Le traité de Maastricht","Le traité de Rome","Le traité d’Amsterdam","Le traité de Nice"],"Il prépare aussi la monnaie unique, l’euro."],
+["La crise des missiles de Cuba a eu lieu en…",["1962","1956","1975","1949"],"Le moment où la guerre froide a frôlé la guerre nucléaire."],
+["En quelle année l’État d’Israël a-t-il été proclamé ?",["1948","1945","1956","1967"],"Le 14 mai 1948, suivi de la première guerre israélo-arabe."],
+["En quelle année l’Inde est-elle devenue indépendante ?",["1947","1950","1945","1962"],"L’indépendance s’accompagne de la partition avec le Pakistan."],
+["Dans quel pays la révolution islamique a-t-elle eu lieu en 1979 ?",["Iran","Irak","Arabie saoudite","Afghanistan"],"Elle renverse le Shah et instaure la République islamique."],
+["Dans quel pays a commencé le Printemps arabe, fin 2010 ?",["Tunisie","Égypte","Libye","Syrie"],"Le mouvement s’est ensuite étendu à tout le monde arabe."],
+["En quelle année Hong Kong a-t-il été rétrocédé à la Chine ?",["1997","1999","1984","2001"],"Selon le principe « un pays, deux systèmes »."],
+["En quelle année Nelson Mandela est-il devenu président de l’Afrique du Sud ?",["1994","1990","1989","1999"],"Après la fin de l’apartheid et les premières élections multiraciales."],
+["Le Royaume-Uni a quitté l’Union européenne en…",["2020","2016","2018","2022"],"Le référendum date de 2016, la sortie effective du 31 janvier 2020."],
+["En quelle année les pièces et billets en euros sont-ils entrés en circulation ?",["2002","1999","1992","2005"],"L’euro existait déjà depuis 1999 pour les marchés financiers."],
+["Les accords d’Oslo entre Israël et l’OLP ont été signés en…",["1993","1979","2000","1988"],"Ils créent l’Autorité palestinienne."],
+["Quel traité a mis fin à la Première Guerre mondiale avec l’Allemagne ?",["Le traité de Versailles","Le traité de Brest-Litovsk","Le traité de Westphalie","Le traité de Vienne"],"Signé en 1919."],
+["Les accords de Camp David (1978) ont rapproché Israël et…",["L’Égypte","La Jordanie","La Syrie","Le Liban"],"Ils débouchent sur le traité de paix israélo-égyptien de 1979."],
+["En quelle année l’Algérie est-elle devenue indépendante ?",["1962","1954","1958","1965"],"Après la guerre d’Algérie, commencée en 1954."],
+["La doctrine Monroe (1823) se résume par…",["« L’Amérique aux Américains »","« Diviser pour régner »","« Le monde est un village »","« Si tu veux la paix, prépare la guerre »"],"Les États-Unis refusent toute ingérence européenne sur le continent américain."],
+["Quelle conférence de 1955 a préparé le mouvement des non-alignés ?",["Bandung","Yalta","Potsdam","Helsinki"],"Elle réunit en Indonésie des pays d’Asie et d’Afrique décolonisés."],
+["En quelle année l’accord sur le nucléaire iranien (JCPOA) a-t-il été signé ?",["2015","2010","2018","2005"],"Les États-Unis s’en sont retirés en 2018."],
+["Qui a parlé d’un « rideau de fer » qui s’abat sur l’Europe, en 1946 ?",["Winston Churchill","Charles de Gaulle","Harry Truman","Joseph Staline"],"Discours de Fulton, aux États-Unis."],
+["Quelle conférence de février 1945 a réuni Roosevelt, Churchill et Staline ?",["Yalta","Potsdam","Téhéran","Munich"],"On y prépare l’organisation de l’après-guerre."],
+["La guerre froide opposait principalement…",["Les États-Unis et l’URSS","La France et l’Allemagne","La Chine et le Japon","Le Royaume-Uni et l’URSS"],"De 1947 à 1991, sans affrontement direct entre les deux superpuissances."],
+["Le plan Marshall (1947) visait à…",["Aider la reconstruction de l’Europe","Désarmer l’Allemagne","Partager le Moyen-Orient","Créer l’ONU"],"Une aide américaine massive, aussi pour contenir l’influence soviétique."]
+]);
+QX("Pays et capitales", [
+["Quel est le plus grand pays du monde par sa superficie ?",["Russie","Canada","Chine","États-Unis"],"Environ 17 millions de km²."],
+["Quelle est la capitale de l’Australie ?",["Canberra","Sydney","Melbourne","Perth"],"Une capitale créée de toutes pièces pour départager Sydney et Melbourne."],
+["Quelle est la capitale du Canada ?",["Ottawa","Toronto","Montréal","Vancouver"],"Située en Ontario, à la frontière du Québec."],
+["Quelle est la capitale de la Turquie ?",["Ankara","Istanbul","Izmir","Antalya"],"Istanbul est la plus grande ville, mais pas la capitale."],
+["Quelle est la capitale du Nigeria ?",["Abuja","Lagos","Kano","Ibadan"],"Abuja a remplacé Lagos en 1991."],
+["Quel est le pays le plus peuplé d’Afrique ?",["Nigeria","Éthiopie","Égypte","RD Congo"],"Plus de 200 millions d’habitants."],
+["Quel est le plus grand pays d’Afrique par sa superficie ?",["Algérie","RD Congo","Soudan","Libye"],"Depuis la partition du Soudan en 2011."],
+["Quelle est la capitale du Pakistan ?",["Islamabad","Karachi","Lahore","Peshawar"],"Karachi est la plus grande ville du pays."],
+["Quelle est la capitale du Kazakhstan ?",["Astana","Almaty","Tachkent","Bichkek"],"Elle a remplacé Almaty en 1997."],
+["Quel est le pays le plus peuplé de l’Union européenne ?",["Allemagne","France","Italie","Espagne"],"Environ 84 millions d’habitants."],
+["Quel pays compte le plus grand nombre de musulmans au monde ?",["Indonésie","Pakistan","Arabie saoudite","Égypte"],"Plus de 240 millions de musulmans."],
+["Quelle langue est la plus parlée au Brésil ?",["Le portugais","L’espagnol","Le français","L’anglais"],"Héritage de la colonisation portugaise."],
+["Lequel de ces pays n’a pas d’accès à la mer ?",["Bolivie","Chili","Pérou","Colombie"],"La Bolivie a perdu son littoral face au Chili au XIXe siècle et le réclame toujours."],
+["Quel est le plus long fleuve d’Afrique ?",["Le Nil","Le Congo","Le Niger","Le Zambèze"],"Son partage des eaux oppose l’Égypte et l’Éthiopie."],
+["Quelle est la monnaie de la Chine ?",["Le yuan (renminbi)","Le yen","Le won","Le dong"],"Le yen est la monnaie du Japon."],
+["Quelle monnaie utilisent la plupart des pays d’Afrique de l’Ouest francophone ?",["Le franc CFA","Le dinar","Le shilling","Le rand"],"Une monnaie au cours garanti, longtemps liée au franc puis à l’euro."],
+["Combien de pays utilisent l’euro en 2026 ?",["21","19","20","27"],"La Bulgarie est devenue le 21e membre de la zone euro le 1er janvier 2026."],
+["Quelle est la capitale de la Corée du Sud ?",["Séoul","Busan","Pyongyang","Incheon"],"Pyongyang est la capitale de la Corée du Nord."],
+["Quelle est la capitale de l’Éthiopie ?",["Addis-Abeba","Asmara","Nairobi","Khartoum"],"Elle accueille aussi le siège de l’Union africaine."]
+]);
+QX("Organisations", [
+["Où se trouve le siège de l’ONU ?",["New York","Genève","Washington","Vienne"],"L’ONU a aussi des sièges à Genève, Vienne et Nairobi."],
+["Où siège la Cour internationale de justice ?",["La Haye","Genève","Strasbourg","Bruxelles"],"Elle règle les différends entre États."],
+["Où se trouve le siège de l’Union africaine ?",["Addis-Abeba","Le Caire","Johannesburg","Dakar"],"En Éthiopie."],
+["Où siège l’Organisation mondiale du commerce (OMC) ?",["Genève","New York","Paris","Washington"],"Elle encadre le commerce international."],
+["Où siège le Parlement européen pour ses sessions plénières ?",["Strasbourg","Bruxelles","Luxembourg","Francfort"],"Il se réunit aussi à Bruxelles."],
+["Quel est le dernier pays à avoir rejoint l’OTAN ?",["Suède","Finlande","Macédoine du Nord","Monténégro"],"En mars 2024, après la Finlande en 2023."],
+["Quel est le dernier pays à avoir rejoint l’Union européenne ?",["Croatie","Roumanie","Bulgarie","Ukraine"],"En 2013."],
+["Que juge la Cour pénale internationale (CPI) ?",["Des personnes accusées de crimes de guerre ou contre l’humanité","Des différends entre États","Des litiges commerciaux","Des conflits frontaliers"],"Créée par le Statut de Rome de 1998, elle siège à La Haye."],
+["Que permet l’espace Schengen ?",["La libre circulation des personnes sans contrôle aux frontières intérieures","Une monnaie commune","Une défense commune","Un tarif douanier unique"],"L’accord date de 1985."],
+["Où se trouve le siège du Fonds monétaire international (FMI) ?",["Washington","New York","Genève","Londres"],"Tout comme la Banque mondiale."],
+["Quels pays ont fondé le Mercosur en 1991 ?",["Argentine, Brésil, Paraguay, Uruguay","Brésil, Chili, Pérou, Bolivie","Mexique, Brésil, Argentine, Colombie","Venezuela, Colombie, Équateur, Pérou"],"Un marché commun d’Amérique du Sud."],
+["Quel pays a rejoint les BRICS en 2025 ?",["Indonésie","Turquie","Nigeria","Mexique"],"Après l’Égypte, l’Éthiopie, l’Iran et les Émirats en 2024."],
+["L’Union européenne a reçu le prix Nobel de la paix en…",["2012","2002","1992","2019"],"Pour sa contribution à la paix en Europe."],
+["Que sont les « Casques bleus » ?",["Les forces de maintien de la paix de l’ONU","L’armée de l’OTAN","Les gardes-frontières européens","Une unité d’élite américaine"],"Des soldats prêtés par les États membres."],
+["Quelle organisation a exclu la Russie en 2022 ?",["Le Conseil de l’Europe","L’ONU","Le G20","L’OCS"],"Le Conseil de l’Europe, distinct de l’UE, siège à Strasbourg."]
+]);
+QX("Notions", [
+["Que désigne la « Realpolitik » ?",["Une politique fondée sur les intérêts et les rapports de force","Une politique fondée sur la morale","Une politique de désarmement","Une politique écologique"],"Terme né en Allemagne au XIXe siècle."],
+["Qui a écrit sur « la fin de l’histoire » en 1989-1992 ?",["Francis Fukuyama","Samuel Huntington","Henry Kissinger","Raymond Aron"],"Il y voyait le triomphe de la démocratie libérale après la guerre froide."],
+["Qui a théorisé le « choc des civilisations » ?",["Samuel Huntington","Francis Fukuyama","Zbigniew Brzezinski","Edward Said"],"Selon lui, les conflits futurs seraient culturels et religieux."],
+["Qu’est-ce que l’« endiguement » (containment) ?",["La stratégie américaine pour contenir l’expansion soviétique","Un blocus naval","La construction de digues","Un traité de désarmement"],"Doctrine Truman, à partir de 1947."],
+["Qu’est-ce qu’un « État tampon » ?",["Un pays situé entre deux puissances rivales qui limite leur contact direct","Un État sans armée","Un paradis fiscal","Un État sous tutelle de l’ONU"],"La Mongolie ou l’Afghanistan ont souvent joué ce rôle."],
+["Que signifie « balkanisation » ?",["La fragmentation d’un territoire en petites entités rivales","L’adhésion à l’UE","Une alliance militaire","Une réforme agraire"],"En référence aux Balkans."],
+["Qu’est-ce que l’irrédentisme ?",["La revendication de territoires jugés « perdus » ou peuplés de compatriotes","Le refus de toute alliance","Le pacifisme","La neutralité"],"Un ressort fréquent de conflits frontaliers."],
+["Que signifie être « non aligné » pendant la guerre froide ?",["Refuser de choisir entre le bloc américain et le bloc soviétique","Ne pas avoir d’armée","Refuser l’ONU","Être neutre en économie"],"L’Inde, l’Égypte ou la Yougoslavie en étaient des figures."],
+["Qu’est-ce qu’un embargo ?",["L’interdiction de commercer avec un pays","Une alliance militaire","Un traité de paix","Une taxe à l’importation"],"Souvent utilisé comme sanction."],
+["Quelle est l’étendue maximale d’une zone économique exclusive (ZEE) ?",["200 milles marins","12 milles marins","50 milles marins","500 milles marins"],"L’État y exploite seul les ressources."],
+["Jusqu’où s’étendent les eaux territoriales d’un État ?",["12 milles marins","200 milles marins","3 milles marins","24 milles marins"],"Environ 22 km : l’État y est pleinement souverain."],
+["Quelle convention de 1982 fixe le droit de la mer ?",["La convention de Montego Bay","La convention de Genève","La convention de Montreux","La convention de Vienne"],"Elle définit eaux territoriales et ZEE."],
+["Qui détient un droit de veto au Conseil de sécurité ?",["Les cinq membres permanents","Tous les membres","Les membres du G7","Le secrétaire général"],"Un seul veto suffit à bloquer une résolution."]
+]);
+QX("Défense et nucléaire", [
+["Combien d’États possèdent l’arme nucléaire ?",["9","5","7","12"],"États-Unis, Russie, Chine, France, Royaume-Uni, Inde, Pakistan, Corée du Nord et Israël (non déclaré)."],
+["En quelle année la France a-t-elle réalisé son premier essai nucléaire ?",["1960","1945","1968","1974"],"Dans le Sahara algérien."],
+["Quel traité de 1968 vise à limiter la diffusion de l’arme nucléaire ?",["Le TNP (traité de non-prolifération)","Le traité START","Le traité FNI","Le traité d’Ottawa"],"Presque tous les États l’ont signé."],
+["Quel pays possède le plus de têtes nucléaires ?",["Russie","États-Unis","Chine","France"],"Les États-Unis la suivent de près."],
+["Quel pays a le plus gros budget militaire du monde ?",["États-Unis","Chine","Russie","Inde"],"Plus que les budgets réunis de plusieurs puissances suivantes."],
+["Lequel de ces pays n’a jamais signé le TNP ?",["Inde","France","Chine","Royaume-Uni"],"Comme le Pakistan et Israël."],
+["Quel pays s’est retiré du TNP en 2003 ?",["Corée du Nord","Iran","Libye","Irak"],"Il a réalisé son premier essai nucléaire en 2006."],
+["Quel pays membre de l’OTAN a acheté le système antiaérien russe S-400 ?",["Turquie","Grèce","Hongrie","Bulgarie"],"Ce qui lui a valu d’être exclu du programme d’avions F-35."],
+["Quel pays a envoyé des soldats combattre aux côtés de la Russie ?",["Corée du Nord","Chine","Iran","Biélorussie"],"Notamment dans la région russe de Koursk."],
+["Quel petit pays de la Corne de l’Afrique accueille des bases américaine, française et chinoise ?",["Djibouti","Érythrée","Somalie","Soudan"],"Il contrôle l’accès au détroit de Bab el-Mandeb."],
+["Où se trouve la principale base navale russe en Méditerranée ?",["Tartous, en Syrie","Benghazi, en Libye","Chypre","Alexandrie, en Égypte"],"Son avenir est incertain depuis la chute de Bachar el-Assad fin 2024."]
+]);
+QX("Énergie et ressources", [
+["Quel pays est le premier producteur de pétrole au monde ?",["États-Unis","Arabie saoudite","Russie","Canada"],"Grâce au pétrole de schiste."],
+["Quel pays domine la production et le raffinage des terres rares ?",["Chine","États-Unis","Australie","Russie"],"Ces métaux sont indispensables à l’électronique et aux armements."],
+["Que reliaient les gazoducs Nord Stream, sabotés en 2022 ?",["La Russie et l’Allemagne","La Norvège et la France","La Russie et la Chine","L’Algérie et l’Italie"],"Sous la mer Baltique."],
+["Dans quel pays le nucléaire produit-il la plus grande part de l’électricité ?",["France","États-Unis","Chine","Japon"],"Environ deux tiers de son électricité."],
+["De quel pays l’entreprise TSMC, leader des puces électroniques, est-elle originaire ?",["Taïwan","Corée du Sud","Japon","Chine"],"Elle fabrique les puces les plus avancées au monde."],
+["Quel métal, essentiel aux batteries, vient majoritairement de RD Congo ?",["Le cobalt","Le lithium","Le cuivre","Le nickel"],"Environ 70 % de la production mondiale."],
+["Quel barrage oppose l’Éthiopie à l’Égypte ?",["Le barrage de la Renaissance","Le barrage d’Assouan","Le barrage des Trois-Gorges","Le barrage d’Itaipu"],"L’Égypte craint pour l’eau du Nil."]
+]);
+QX("Conflits et territoires", [
+["Quels pays se disputent les îles Kouriles ?",["Japon et Russie","Japon et Chine","Chine et Corée","Russie et États-Unis"],"Occupées par l’URSS en 1945."],
+["Quels pays se sont fait la guerre pour les Malouines en 1982 ?",["Royaume-Uni et Argentine","Espagne et Argentine","Chili et Argentine","États-Unis et Cuba"],"L’Argentine les revendique toujours."],
+["Quel pays revendique le territoire britannique de Gibraltar ?",["Espagne","Maroc","Portugal","Italie"],"Britannique depuis 1713."],
+["Le Sahara occidental est disputé entre le Maroc et…",["Le Front Polisario","L’Algérie seule","La Mauritanie","La Tunisie"],"Le Front Polisario est soutenu par l’Algérie."],
+["Quels pays se disputent le Cachemire ?",["L’Inde et le Pakistan, la Chine en contrôlant une partie","L’Inde et le Bangladesh","Le Pakistan et l’Afghanistan","La Chine et le Népal"],"Trois puissances nucléaires sont concernées."],
+["Quel pays a repris le contrôle total du Haut-Karabakh en 2023 ?",["Azerbaïdjan","Arménie","Turquie","Géorgie"],"La quasi-totalité des Arméniens de la région ont fui."],
+["Depuis quand Chypre est-elle divisée ?",["1974","1960","1983","1991"],"Après l’intervention de l’armée turque."],
+["Le Kosovo a proclamé son indépendance en 2008 vis-à-vis de…",["La Serbie","L’Albanie","La Macédoine du Nord","La Bosnie"],"La Serbie ne la reconnaît pas."],
+["Selon l’ONU, quel pays soutient la rébellion du M23 en RD Congo ?",["Rwanda","Ouganda","Burundi","Angola"],"Kigali conteste ces accusations."],
+["Quels pays se disputent les îles Senkaku ?",["Japon et Chine","Japon et Corée du Sud","Chine et Philippines","Vietnam et Chine"],"Contrôlées par le Japon, revendiquées par Pékin et Taipei."]
+]);
+QX("Actualité 2026", [
+["Quel pays est entré dans la zone euro le 1er janvier 2026 ?",["Bulgarie","Roumanie","Pologne","Hongrie"],"Il en est le 21e membre."],
+["Qui dirige le gouvernement israélien formé en décembre 2026 ?",["Gadi Eisenkot","Benyamin Netanyahou","Yaïr Lapid","Benny Gantz"],"Yaïr Lapid y est ministre des Affaires étrangères."],
+["Dans quel Land allemand l’AfD dirige-t-elle le gouvernement depuis décembre 2026 ?",["Saxe-Anhalt","Bavière","Thuringe","Saxe"],"Une première pour ce parti d’extrême droite."],
+["Quel dirigeant a été capturé par les États-Unis en janvier 2026 ?",["Nicolás Maduro","Daniel Ortega","Miguel Díaz-Canel","Evo Morales"],"Il a été transféré à New York pour y être jugé."],
+["Quel Guide suprême a été tué lors des frappes de février 2026 contre l’Iran ?",["Ali Khamenei","Rouhollah Khomeini","Hassan Rohani","Ebrahim Raïssi"],"Il dirigeait l’Iran depuis 1989."],
+["Quel pays a présidé l’OSCE en 2026 ?",["Suisse","Finlande","Autriche","Malte"],"L’OSCE est l’Organisation pour la sécurité et la coopération en Europe."]
+]);
+QUIZ.forEach(q => { if(!q.t) q.t = "Culture générale"; });
+
 </script>
 <script>
 (function(){
@@ -704,7 +830,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem("boussole-"+k, JSON.stringify(v)); }catch(e){} }
 };
 let lues = new Set(store.get("lues", []));
-let best = store.get("best", null);
+let best = store.get("best2", null);
 
 $("#majline").textContent = "MAJ " + MAJ;
 
@@ -887,31 +1013,50 @@ $("#q").addEventListener("input", renderFiches);
 /* ---------- quiz ---------- */
 let quizState = null;
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+let quizTheme = "Tous", quizLen = 10;
+let vues = new Set(store.get("vues", []));
 function renderQuizHome(){
   quizState = null;
+  const themes = ["Tous", ...[...new Set(QUIZ.map(q => q.t))]];
+  const pool = QUIZ.filter(q => quizTheme === "Tous" || q.t === quizTheme);
+  const nv = pool.filter(q => !vues.has(q.q)).length;
   $("#quizbox").innerHTML = `
     <div class="modes">
-      <button class="mode" id="m-quiz"><span class="ic">🎯</span><b>Quiz express</b><small>10 questions tirées au hasard</small></button>
+      <button class="mode" id="m-quiz"><span class="ic">🎯</span><b>Lancer le quiz</b><small>${quizLen} questions · ${esc(quizTheme === "Tous" ? "tous thèmes" : quizTheme)}</small></button>
       <button class="mode" id="m-flash"><span class="ic">🃏</span><b>Cartes mémoire</b><small>Révise les fiches en les retournant</small></button>
     </div>
-    <div class="prog">${best !== null ? `Meilleur score : <b style="color:var(--acc)">${best} / 10</b>` : "Aucun quiz terminé pour l’instant. Lance-toi !"}<br>${QUIZ.length} questions dans la banque.</div>`;
+    <div class="sec" style="margin-top:4px">Thème</div>
+    <div class="chips wrap" id="qthemes">${themes.map(t => `<button class="chip ${t===quizTheme?"on":""}" data-t="${esc(t)}">${esc(t)} <small>${t==="Tous"?QUIZ.length:QUIZ.filter(q=>q.t===t).length}</small></button>`).join("")}</div>
+    <div class="sec">Nombre de questions</div>
+    <div class="chips" id="qlen">${[10,20,30].map(n => `<button class="chip ${n===quizLen?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
+    <div class="prog">${best !== null ? `Meilleur score : <b style="color:var(--acc)">${best} %</b><br>` : ""}
+      <b style="color:var(--txt)">${QUIZ.length - QUIZ.filter(q=>!vues.has(q.q)).length} / ${QUIZ.length}</b> questions déjà vues · ${nv} jamais vues dans ce thème
+      <div class="bar"><i style="width:${Math.round((QUIZ.length - QUIZ.filter(q=>!vues.has(q.q)).length)/QUIZ.length*100)}%"></i></div>
+      <a href="#" id="resetv" style="color:var(--mut);font-size:12px">Remettre le compteur à zéro</a></div>`;
   $("#m-quiz").onclick = startQuiz;
   $("#m-flash").onclick = startFlash;
+  document.querySelectorAll("#qthemes .chip").forEach(c => c.onclick = () => { quizTheme = c.dataset.t; renderQuizHome(); });
+  document.querySelectorAll("#qlen .chip").forEach(c => c.onclick = () => { quizLen = +c.dataset.n; renderQuizHome(); });
+  $("#resetv").onclick = e => { e.preventDefault(); vues = new Set(); store.set("vues", []); renderQuizHome(); };
 }
 function startQuiz(){
-  quizState = { qs: shuffle(QUIZ).slice(0,10).map(q => { const o = shuffle(q.r.map((t,i) => ({t, ok:i===q.b}))); return {...q, o}; }), i:0, s:0 };
+  const pool = QUIZ.filter(q => quizTheme === "Tous" || q.t === quizTheme);
+  const neuves = shuffle(pool.filter(q => !vues.has(q.q))), deja = shuffle(pool.filter(q => vues.has(q.q)));
+  const pick = neuves.concat(deja).slice(0, Math.min(quizLen, pool.length));
+  quizState = { qs: pick.map(q => { const o = shuffle(q.r.map((t,i) => ({t, ok:i===q.b}))); return {...q, o}; }), i:0, s:0 };
   showQ();
 }
 function showQ(){
   const st = quizState, q = st.qs[st.i];
   $("#quizbox").innerHTML = `<div class="qcard">
-    <div class="qmeta"><span>Question ${st.i+1} / ${st.qs.length}</span><span>Score : ${st.s}</span></div>
+    <div class="qmeta"><span>Question ${st.i+1} / ${st.qs.length} · ${esc(q.t)}</span><span>Score : ${st.s}</span></div>
     <div class="bar" style="margin:0 0 14px"><i style="width:${st.i/st.qs.length*100}%"></i></div>
     <div class="qq">${esc(q.q)}</div>
     ${q.o.map((o,i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join("")}
     <div id="after"></div></div>`;
   document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
     const pick = q.o[+b.dataset.i];
+    vues.add(q.q); store.set("vues", [...vues]);
     document.querySelectorAll(".opt").forEach((x,i) => { x.disabled = true; if(q.o[i].ok) x.classList.add("ok"); });
     if(pick.ok) st.s++; else b.classList.add("ko");
     const last = st.i === st.qs.length-1;
@@ -921,12 +1066,12 @@ function showQ(){
   });
 }
 function endQuiz(){
-  const s = quizState.s;
-  if(best === null || s > best){ best = s; store.set("best", s); }
-  const msg = s >= 9 ? "Excellent, tu maîtrises le sujet !" : s >= 7 ? "Très bien, encore un petit effort." : s >= 5 ? "Pas mal ! Relis quelques fiches et retente." : "C’est en forgeant… Les fiches t’attendent !";
-  $("#quizbox").innerHTML = `<div class="qcard score"><div class="big">${s} / 10</div><p style="margin:6px 0 2px">${msg}</p>
-    <p class="sub">Meilleur score : ${best} / 10</p>
-    <button class="btn" id="again">Rejouer</button><button class="btn ghost" id="home">Retour</button></div>`;
+  const s = quizState.s, n = quizState.qs.length, pct = Math.round(s/n*100);
+  if(best === null || pct > best){ best = pct; store.set("best2", pct); }
+  const msg = pct >= 90 ? "Excellent, tu maîtrises le sujet !" : pct >= 70 ? "Très bien, encore un petit effort." : pct >= 50 ? "Pas mal ! Relis quelques fiches et retente." : "C’est en forgeant… Les fiches t’attendent !";
+  $("#quizbox").innerHTML = `<div class="qcard score"><div class="big">${s} / ${n}</div><p style="margin:6px 0 2px">${msg}</p>
+    <p class="sub">${pct} % · meilleur score : ${best} %</p>
+    <button class="btn" id="again">Nouvelle série</button><button class="btn ghost" id="home">Retour</button></div>`;
   $("#again").onclick = startQuiz; $("#home").onclick = renderQuizHome;
 }
 function startFlash(){
