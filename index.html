@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boussole géopolitique</title>
+<meta name="claude:search" content="Application mobile pour comprendre la géopolitique simplement. On y explore une carte du monde interactive, des fiches pays, un quiz avec cartes mémoire et une veille d’actualité commentée. Interface sombre bleu nuit avec accents dorés, façon atlas de poche.">
+<meta name="theme-color" content="#0f1b2d">
+<meta name="author" content="Grégory FUMONT">
+<meta name="description" content="Comprendre le monde simplement : carte interactive, fiches pays, quiz et veille d’actualité géopolitique.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1b2d; --bg2:#16263d; --card:#1c2f4a; --line:#2a4163;
+  --txt:#eef3fa; --mut:#9fb2cc; --acc:#f2c14e; --ok:#3fb68b; --ko:#e0566b;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:rgba(15,27,45,.94);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header .logo{width:34px;height:34px;flex:none}
+header h1{font-size:17px;font-weight:700;letter-spacing:.2px}
+header small{display:block;font-size:11.5px;color:var(--mut);font-weight:400}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+h2{font-size:21px;margin:4px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--acc)}
+/* carte */
+#mapwrap{background:#0b1524;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative;touch-action:none}
+#map{display:block;width:100%;height:auto}
+#map path.c{fill:#22344f;stroke:#0b1524;stroke-width:.4}
+#map path.f{cursor:pointer;stroke:#0b1524;stroke-width:.5;transition:opacity .2s}
+#map path.f:hover{opacity:.8}
+#map path.sel{stroke:#fff;stroke-width:1.4}
+#maptip{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(15,27,45,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;display:none}
+.mapbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:18px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 2px;font-size:12.5px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend span.off{opacity:.35}
+.maperr{padding:30px 16px;text-align:center;color:var(--mut);font-size:14px}
+/* cartes / listes */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg2);color:var(--txt);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:600}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:15px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;position:relative;border-left:4px solid var(--c)}
+.tile .fl{font-size:26px;line-height:1}
+.tile b{display:block;margin-top:6px;font-size:15px}
+.tile small{color:var(--mut);font-size:12px}
+.tile .lu{position:absolute;top:9px;right:10px;font-size:11px;color:var(--ok)}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:13.5px;color:var(--mut)}
+.bar{height:7px;background:var(--bg);border-radius:9px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+/* fiche */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.6);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .pan{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:8px 18px calc(24px + env(safe-area-inset-bottom));animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;background:var(--line);border-radius:9px;margin:4px auto 12px}
+.fhead{display:flex;align-items:center;gap:12px}
+.fhead .fl{font-size:40px}
+.fhead h3{font-size:23px;line-height:1.15}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;color:#10151f;font-weight:600;margin-top:3px}
+.close{margin-left:auto;background:var(--bg2);border:1px solid var(--line);color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.facts div{background:var(--card);border-radius:11px;padding:9px 11px;font-size:13px}
+.facts div span{display:block;color:var(--mut);font-size:11.5px}
+.facts .full{grid-column:1/-1}
+.lead{font-size:15.5px;margin:6px 0 12px}
+.sec{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--acc);margin:16px 0 7px;font-weight:700}
+ul.enj{list-style:none}
+ul.enj li{padding:8px 0 8px 22px;border-bottom:1px solid var(--line);position:relative;font-size:14.5px}
+ul.enj li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.actu{background:linear-gradient(135deg,#243c5f,#1c2f4a);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--acc);color:#1a1a1a;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+.btn.ghost{background:var(--bg2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+/* quiz */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.qmeta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:8px}
+.qq{font-size:18px;font-weight:600;margin-bottom:14px;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;cursor:pointer}
+.opt.ok{background:rgba(63,182,139,.18);border-color:var(--ok)}
+.opt.ko{background:rgba(224,86,107,.18);border-color:var(--ko)}
+.expl{margin-top:6px;font-size:14px;color:var(--mut);background:var(--bg);border-radius:10px;padding:10px 12px}
+.score{text-align:center;padding:10px 0}
+.score .big{font-size:52px;font-weight:800;color:var(--acc);line-height:1.1}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;text-align:left;color:var(--txt)}
+.mode b{display:block;font-size:15px;margin:4px 0 2px}
+.mode small{color:var(--mut);font-size:12.5px}
+.mode .ic{font-size:24px}
+.flash{perspective:900px;height:230px;cursor:pointer;margin-bottom:12px}
+.flash .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .in{transform:rotateY(180deg)}
+.flash .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:var(--card)}
+.flash .fb{transform:rotateY(180deg);background:#243c5f}
+.flash .fa .fl{font-size:44px}
+.flash .fa b{font-size:20px;margin-top:6px}
+.flash .fa small{color:var(--mut);margin-top:8px}
+.row{display:flex;gap:10px}
+.row .btn{margin-top:0}
+/* veille */
+.news{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;border-left:4px solid var(--c)}
+.news .d{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.news h4{font-size:16.5px;margin:4px 0 6px;line-height:1.3}
+.news p{font-size:14.5px}
+.news .why{margin-top:9px;font-size:13.5px;background:var(--bg);border-radius:10px;padding:9px 11px;color:var(--mut)}
+.news .why b{color:var(--acc)}
+.news .src{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.news .src a{color:#8ab6ff}
+.note{font-size:12.5px;color:var(--mut);background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.install{display:none}
+.credit{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px}
+.credit b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#16263d" stroke="#f2c14e" stroke-width="3"/><path d="M32 10 L38 32 L32 54 L26 32Z" fill="#f2c14e"/><path d="M32 32 L38 32 L32 54Z" fill="#c9962a"/><circle cx="32" cy="32" r="3.5" fill="#0f1b2d"/></svg>
+  <div><h1>Boussole géopolitique</h1><small>Créé par Grégory FUMONT · <span id="majline"></span></small></div>
+</header>
+
+<main>
+  <section id="v-carte" class="view on">
+    <h2>La carte du monde</h2>
+    <p class="sub">Touche un pays en couleur pour ouvrir sa fiche.</p>
+    <div id="mapwrap">
+      <svg id="map"></svg>
+      <div class="mapbtns"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="zreset" aria-label="Recentrer">⟲</button></div>
+      <div id="maptip"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section id="v-fiches" class="view">
+    <h2>Les fiches</h2>
+    <p class="sub">Les pays et régions qui font l’actualité, expliqués simplement.</p>
+    <div class="prog" id="progF"></div>
+    <input class="search" id="q" placeholder="Rechercher un pays, un mot-clé…" autocomplete="off">
+    <div class="chips" id="chipsF"></div>
+    <div class="grid" id="gridF"></div>
+  </section>
+
+  <section id="v-quiz" class="view">
+    <h2>Quiz et révisions</h2>
+    <p class="sub">Teste tes connaissances et révise les fiches.</p>
+    <div id="quizbox"></div>
+  </section>
+
+  <section id="v-veille" class="view">
+    <h2>Veille d’actualité</h2>
+    <p class="sub">Les faits marquants des dernières semaines, et pourquoi ils comptent.</p>
+    <div class="chips" id="chipsV"></div>
+    <div id="listV"></div>
+  </section>
+  <footer class="credit">Créé par <b>Grégory FUMONT</b></footer>
+</main>
+
+<div id="sheet"><div class="pan" id="pan"></div></div>
+
+<nav>
+  <button data-v="carte" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Carte</button>
+  <button data-v="fiches"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Fiches</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Quiz</button>
+  <button data-v="veille"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Veille</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+const MAJ = "21 décembre 2026";
+
+const REGIONS = {
+  "Europe": "#5b8def",
+  "Moyen-Orient": "#e8a33d",
+  "Asie-Pacifique": "#e0566b",
+  "Afrique": "#3fb68b",
+  "Amériques": "#9b6ef3",
+  "Arctique": "#4cc3d9"
+};
+
+const FICHES = [
+{ id:"usa", nom:"États-Unis", drapeau:"🇺🇸", region:"Amériques", iso:["840"], capitale:"Washington", pop:"≈ 340 millions",
+  statut:"Membre permanent du Conseil de sécurité de l’ONU · OTAN · G7 · G20",
+  resume:"Première puissance économique et militaire du monde, les États-Unis restent le pivot du système international, tout en redéfinissant leurs engagements envers leurs alliés.",
+  enjeux:["Rivalité stratégique avec la Chine : commerce, technologies (puces, IA), Indo-Pacifique.","Rééquilibrage des rapports avec l’Europe et l’OTAN : partage du fardeau de la défense.","Guerre avec l’Iran depuis fin février 2026 et sécurité du golfe Persique.","Influence renforcée sur le continent américain (Venezuela, Groenland, Panama)."],
+  allies:"OTAN, Japon, Corée du Sud, Australie, Israël",
+  actu:"Les États-Unis ont présidé le G20 en 2026 ; le sommet s’est tenu à Miami les 14 et 15 décembre.",
+  mots:["Hard power","Ambiguïté stratégique","America First"] },
+
+{ id:"chine", nom:"Chine", drapeau:"🇨🇳", region:"Asie-Pacifique", iso:["156"], capitale:"Pékin", pop:"≈ 1,4 milliard",
+  statut:"Membre permanent du Conseil de sécurité · BRICS · G20",
+  resume:"Deuxième économie mondiale, la Chine veut s’imposer comme puissance de premier rang d’ici 2049, centenaire de la République populaire.",
+  enjeux:["Taïwan, que Pékin considère comme une province à « réunifier ».","Mer de Chine méridionale : revendications contestées par ses voisins (Philippines, Vietnam…).","Nouvelles routes de la soie, lancées en 2013, pour étendre son influence commerciale.","Course technologique avec les États-Unis (semi-conducteurs, IA, terres rares)."],
+  allies:"Partenariat « sans limites » avec la Russie ; liens avec le Pakistan, la Corée du Nord",
+  actu:"Les rencontres entre Xi Jinping et Donald Trump à l’automne 2026, puis au G20 de Miami, ont relancé les spéculations sur Taïwan et sur une trêve commerciale.",
+  mots:["Une seule Chine","Routes de la soie","Collier de perles"] },
+
+{ id:"russie", nom:"Russie", drapeau:"🇷🇺", region:"Europe", iso:["643"], capitale:"Moscou", pop:"≈ 145 millions",
+  statut:"Membre permanent du Conseil de sécurité · BRICS · premier arsenal nucléaire",
+  resume:"Plus vaste pays du monde (17 millions de km²), la Russie cherche à restaurer sa sphère d’influence sur l’ancien espace soviétique.",
+  enjeux:["Guerre contre l’Ukraine, lancée à grande échelle en février 2022.","Sanctions occidentales et réorientation de ses exportations d’énergie vers l’Asie.","Rapprochement avec la Chine, l’Iran et la Corée du Nord.","Pression hybride sur l’Europe : drones, cyberattaques, désinformation."],
+  allies:"Biélorussie, Corée du Nord, partenaires de l’Organisation du traité de sécurité collective",
+  actu:"Début décembre 2026, le Kremlin juge le processus de négociation sur l’Ukraine à l’arrêt, sans nouveau cycle prévu avant la fin de l’année.",
+  mots:["Étranger proche","Guerre hybride","Flotte fantôme"] },
+
+{ id:"ukraine", nom:"Ukraine", drapeau:"🇺🇦", region:"Europe", iso:["804"], capitale:"Kyiv", pop:"≈ 35 millions (estimation, guerre)",
+  statut:"Candidate à l’Union européenne depuis 2022 · partenaire de l’OTAN",
+  resume:"Envahie par la Russie, l’Ukraine se bat pour sa souveraineté et son ancrage à l’Ouest. Elle est devenue un laboratoire de la guerre des drones.",
+  enjeux:["Défense du territoire ; la Crimée est annexée par la Russie depuis 2014.","Obtenir des garanties de sécurité solides en cas d’accord de paix.","Financement de l’effort de guerre et de la reconstruction.","Adhésion à l’Union européenne à long terme."],
+  allies:"Union européenne, Royaume-Uni, « Coalition des volontaires », États-Unis (soutien fluctuant)",
+  actu:"Le 9 décembre 2026, Ukrainiens, Américains et Européens ont tenu leur réunion hebdomadaire de coordination ; l’émissaire américain évoque des « défis importants ».",
+  mots:["Garanties de sécurité","Ligne de front","Cessez-le-feu"] },
+
+{ id:"france", nom:"France", drapeau:"🇫🇷", region:"Europe", iso:["250"], capitale:"Paris", pop:"≈ 68 millions",
+  statut:"Membre permanent du Conseil de sécurité · puissance nucléaire · UE · OTAN · G7",
+  resume:"Puissance moyenne à vocation mondiale, la France s’appuie sur sa dissuasion nucléaire, son siège à l’ONU et ses outre-mer présents sur tous les océans.",
+  enjeux:["Défendre une « autonomie stratégique » européenne.","Soutien à l’Ukraine et réarmement face à la menace russe.","Recomposition de sa présence en Afrique après le départ du Sahel (2022-2023).","Deuxième zone économique exclusive (ZEE) du monde grâce aux outre-mer."],
+  allies:"UE (couple franco-allemand), OTAN, Royaume-Uni, Inde, Émirats",
+  actu:"L’élection présidentielle est prévue au printemps 2027, un rendez-vous suivi de près par les partenaires européens.",
+  mots:["Dissuasion","Autonomie stratégique","ZEE"] },
+
+{ id:"allemagne", nom:"Allemagne", drapeau:"🇩🇪", region:"Europe", iso:["276"], capitale:"Berlin", pop:"≈ 84 millions",
+  statut:"Première économie de l’UE · OTAN · G7",
+  resume:"Moteur économique de l’Europe, l’Allemagne a engagé un virage historique vers le réarmement depuis 2022 (le « Zeitenwende »).",
+  enjeux:["Réarmement massif de la Bundeswehr.","Sortie de la dépendance au gaz russe.","Industrie automobile concurrencée par la Chine.","Poussée de l’extrême droite (AfD)."],
+  allies:"UE, OTAN, France, Pologne, États-Unis",
+  actu:"Depuis le 8 décembre 2026, un ministre-président issu de l’AfD gouverne la Saxe-Anhalt, une première pour ce parti.",
+  mots:["Zeitenwende","Ordolibéralisme","Mittelstand"] },
+
+{ id:"iran", nom:"Iran", drapeau:"🇮🇷", region:"Moyen-Orient", iso:["364"], capitale:"Téhéran", pop:"≈ 90 millions",
+  statut:"République islamique · BRICS · OCS",
+  resume:"Puissance régionale chiite, l’Iran est en guerre ouverte avec les États-Unis et Israël depuis le 28 février 2026.",
+  enjeux:["Programme nucléaire au cœur des tensions avec l’Occident.","Détroit d’Ormuz : avant le conflit, environ un cinquième du pétrole mondial y transitait.","« Axe de la résistance » : Hezbollah, Houthis, milices en Irak et en Syrie.","Succession au sommet de l’État : le Guide suprême Ali Khamenei a été tué lors des frappes de février 2026."],
+  allies:"Russie, Chine (partenaire économique), Houthis",
+  actu:"Téhéran verrouille le détroit d’Ormuz ; mi-décembre 2026, les attaques contre les navires s’intensifient et les négociations sont au point mort.",
+  mots:["Ormuz","Axe de la résistance","Gardiens de la révolution"] },
+
+{ id:"israel", nom:"Israël", drapeau:"🇮🇱", region:"Moyen-Orient", iso:["376"], capitale:"Jérusalem (proclamée ; la plupart des ambassades sont à Tel-Aviv)", pop:"≈ 10 millions",
+  statut:"Puissance militaire régionale · allié majeur des États-Unis",
+  resume:"Depuis l’attaque du Hamas du 7 octobre 2023, Israël est engagé sur plusieurs fronts : Gaza, Liban, Iran.",
+  enjeux:["Guerre à Gaza et avenir du territoire.","Cisjordanie : colonisation et violences.","Confrontation avec l’Iran et le Hezbollah.","Normalisation avec les pays arabes (accords d’Abraham, 2020)."],
+  allies:"États-Unis, Émirats arabes unis (accords d’Abraham)",
+  actu:"Un nouveau gouvernement dirigé par Gadi Eisenkot a pris ses fonctions en décembre 2026, avec Yaïr Lapid aux Affaires étrangères.",
+  mots:["Accords d’Abraham","Dôme de fer","Cisjordanie"] },
+
+{ id:"palestine", nom:"Palestine", drapeau:"🇵🇸", region:"Moyen-Orient", iso:["275"], capitale:"Ramallah (siège de l’Autorité) ; Jérusalem-Est revendiquée", pop:"≈ 5,5 millions",
+  statut:"État observateur à l’ONU · reconnu par une large majorité des pays (dont la France depuis 2025)",
+  resume:"Divisés entre la Cisjordanie et la bande de Gaza, les territoires palestiniens sont au cœur du plus ancien conflit du Moyen-Orient.",
+  enjeux:["Crise humanitaire à Gaza, territoire largement détruit.","Gouvernance : Autorité palestinienne contre Hamas.","Colonisation en Cisjordanie.","Perspective d’une solution à deux États."],
+  allies:"Ligue arabe, Égypte, Qatar, Turquie",
+  actu:"Le cessez-le-feu d’octobre 2025 reste fragile : le 14 décembre 2026, huit pays à majorité musulmane ont condamné de nouvelles frappes israéliennes sur Gaza.",
+  mots:["Solution à deux États","Conseil de paix","UNRWA"] },
+
+{ id:"arabie", nom:"Arabie saoudite", drapeau:"🇸🇦", region:"Moyen-Orient", iso:["682"], capitale:"Riyad", pop:"≈ 35 millions",
+  statut:"Pilier de l’OPEP+ · G20 · gardienne des lieux saints de l’islam",
+  resume:"Géant pétrolier, le royaume veut diversifier son économie (Vision 2030) tout en rivalisant avec l’Iran pour le leadership régional.",
+  enjeux:["Rivalité avec l’Iran, aggravée par la guerre de 2026.","Sortie de la guerre au Yémen contre les Houthis.","Diversification économique (tourisme, sport, technologies).","Normalisation avec Israël, en suspens."],
+  allies:"États-Unis, Émirats, Égypte",
+  actu:"Dans la nuit du 9 décembre 2026, un projectile a frappé le Kingdom Centre à Riyad, faisant 13 blessés.",
+  mots:["Vision 2030","OPEP+","Pétrodollar"] },
+
+{ id:"turquie", nom:"Turquie", drapeau:"🇹🇷", region:"Europe", iso:["792"], capitale:"Ankara", pop:"≈ 86 millions",
+  statut:"OTAN (2e armée de l’Alliance) · G20 · candidate à l’UE (gelée)",
+  resume:"À cheval entre Europe et Asie, la Turquie mène une diplomatie d’équilibriste et contrôle l’accès à la mer Noire.",
+  enjeux:["Contrôle des détroits du Bosphore et des Dardanelles (Convention de Montreux, 1936).","Médiation entre Russie et Ukraine.","Influence en Syrie et question kurde.","Achat de S-400 russes, source de tensions avec l’OTAN."],
+  allies:"OTAN, Azerbaïdjan, Qatar",
+  actu:"Ankara cherche à réintégrer le programme d’avions F-35 américain, dont elle a été exclue en 2019.",
+  mots:["Néo-ottomanisme","Détroits turcs","Multi-alignement"] },
+
+{ id:"inde", nom:"Inde", drapeau:"🇮🇳", region:"Asie-Pacifique", iso:["356"], capitale:"New Delhi", pop:"≈ 1,45 milliard",
+  statut:"Pays le plus peuplé du monde depuis 2023 · BRICS · Quad · G20 · puissance nucléaire",
+  resume:"Puissance émergente, l’Inde pratique le « multi-alignement » : proche de l’Occident sans rompre avec la Russie.",
+  enjeux:["Rivalité frontalière avec la Chine dans l’Himalaya.","Conflit avec le Pakistan au Cachemire (crise armée en mai 2025).","Leadership du « Sud global ».","Croissance rapide et puissance technologique."],
+  allies:"Quad (États-Unis, Japon, Australie), France, Russie (armement, pétrole)",
+  actu:"En marge du G20 de Miami, l’Inde a conclu un accord commercial bilatéral avec les États-Unis.",
+  mots:["Sud global","Quad","Multi-alignement"] },
+
+{ id:"taiwan", nom:"Taïwan", drapeau:"🇹🇼", region:"Asie-Pacifique", iso:["158"], capitale:"Taipei", pop:"≈ 23 millions",
+  statut:"Démocratie de fait indépendante · reconnue officiellement par une douzaine d’États seulement",
+  resume:"Île revendiquée par Pékin, Taïwan est un point chaud majeur et un maillon vital de l’économie mondiale grâce à ses puces.",
+  enjeux:["Menace militaire chinoise : exercices de blocus répétés.","Leader mondial des semi-conducteurs les plus avancés (TSMC).","Soutien américain encadré par le Taiwan Relations Act (1979).","Identité taïwanaise face au projet de « réunification »."],
+  allies:"États-Unis (soutien non officiel), Japon",
+  actu:"Les rencontres Xi–Trump de l’automne 2026 ravivent la crainte que l’île devienne une monnaie d’échange.",
+  mots:["Bouclier de silicium","Statu quo","Zone grise"] },
+
+{ id:"japon", nom:"Japon", drapeau:"🇯🇵", region:"Asie-Pacifique", iso:["392"], capitale:"Tokyo", pop:"≈ 124 millions",
+  statut:"Grande puissance économique · G7 · allié clé des États-Unis",
+  resume:"Pays pacifiste depuis 1945, le Japon se réarme face à la Chine et à la Corée du Nord.",
+  enjeux:["Doublement du budget de défense vers 2 % du PIB.","Différend sur les îles Senkaku avec la Chine.","Menace balistique nord-coréenne.","Vieillissement démographique."],
+  allies:"États-Unis, Australie, Philippines, Corée du Sud",
+  actu:"Tokyo considère qu’une crise à Taïwan menacerait directement sa propre sécurité.",
+  mots:["Article 9","Senkaku","Indo-Pacifique"] },
+
+{ id:"coree-nord", nom:"Corée du Nord", drapeau:"🇰🇵", region:"Asie-Pacifique", iso:["408"], capitale:"Pyongyang", pop:"≈ 26 millions",
+  statut:"Régime dynastique · puissance nucléaire de fait",
+  resume:"État le plus fermé du monde, la Corée du Nord a fait de l’arme nucléaire la garantie de sa survie.",
+  enjeux:["Développement de missiles balistiques intercontinentaux.","Traité de défense mutuelle avec la Russie (juin 2024).","Envoi de soldats combattre aux côtés de la Russie.","Sanctions internationales et contournements."],
+  allies:"Russie, Chine",
+  actu:"L’alliance militaire avec Moscou reste un sujet d’inquiétude pour Séoul et Tokyo.",
+  mots:["Juche","Dissuasion","Zone démilitarisée"] },
+
+{ id:"bresil", nom:"Brésil", drapeau:"🇧🇷", region:"Amériques", iso:["076"], capitale:"Brasília", pop:"≈ 212 millions",
+  statut:"BRICS (fondateur) · G20 · géant agricole",
+  resume:"Première puissance d’Amérique latine, le Brésil défend un monde multipolaire et le rôle du Sud global.",
+  enjeux:["Protection de l’Amazonie et climat (COP30 à Belém en 2025).","Puissance agricole et minière.","Indépendance diplomatique entre Washington et Pékin.","Inégalités et sécurité intérieure."],
+  allies:"BRICS, Mercosur",
+  actu:"Le Brésil est le seul pays à ne pas s’être associé à la déclaration finale du G20 de Miami.",
+  mots:["Multipolarité","Mercosur","Amazonie"] },
+
+{ id:"venezuela", nom:"Venezuela", drapeau:"🇻🇪", region:"Amériques", iso:["862"], capitale:"Caracas", pop:"≈ 28 millions",
+  statut:"Plus grandes réserves prouvées de pétrole au monde",
+  resume:"Après la capture de Nicolás Maduro par les États-Unis le 3 janvier 2026, le pays vit une transition sous forte influence américaine.",
+  enjeux:["Transition politique et date d’élections.","Dette extérieure estimée à 242 % du PIB.","Relance de la production pétrolière.","Retour des exilés et libération des prisonniers politiques."],
+  allies:"États-Unis (relations rétablies en mars 2026)",
+  actu:"Le 1er décembre 2026, la présidente par intérim Delcy Rodríguez a annoncé des grâces politiques et une restructuration de la dette.",
+  mots:["Chavisme","Transition","Sanctions pétrolières"] },
+
+{ id:"groenland", nom:"Groenland", drapeau:"🇬🇱", region:"Arctique", iso:["304"], capitale:"Nuuk", pop:"≈ 57 000",
+  statut:"Territoire autonome du royaume du Danemark",
+  resume:"Plus grande île du monde, le Groenland est devenu un enjeu stratégique avec la fonte des glaces arctiques.",
+  enjeux:["Ressources minières (terres rares, uranium).","Nouvelles routes maritimes arctiques.","Base militaire américaine de Pituffik.","Volonté d’acquisition exprimée par Washington, refusée par Nuuk et Copenhague."],
+  allies:"Danemark, UE (indirectement), OTAN",
+  actu:"L’intérêt américain pour l’île maintient la question de sa souveraineté au cœur des relations transatlantiques.",
+  mots:["Arctique","Terres rares","Autodétermination"] },
+
+{ id:"sahel", nom:"Sahel central (AES)", drapeau:"🌍", region:"Afrique", iso:["466","854","562"], capitale:"Bamako · Ouagadougou · Niamey", pop:"≈ 75 millions (3 pays)",
+  statut:"Mali, Burkina Faso et Niger : Confédération des États du Sahel (2024)",
+  resume:"Dirigés par des juntes militaires, ces trois pays ont rompu avec la France et quitté la CEDEAO pour se rapprocher de la Russie.",
+  enjeux:["Insurrections jihadistes (JNIM, État islamique) : le Sahel concentrait plus de la moitié des morts du terrorisme mondial en 2024.","Sortie de la CEDEAO, effective en janvier 2025.","Partenariat sécuritaire avec la Russie (Africa Corps).","Extension de la menace vers les pays côtiers (Bénin, Togo)."],
+  allies:"Russie, Turquie",
+  actu:"La confédération a annoncé fin 2025 une force militaire conjointe pour lutter contre les groupes armés.",
+  mots:["AES","CEDEAO","Jihadisme"] },
+
+{ id:"rdc", nom:"RD Congo", drapeau:"🇨🇩", region:"Afrique", iso:["180"], capitale:"Kinshasa", pop:"≈ 110 millions",
+  statut:"Plus grand pays d’Afrique subsaharienne",
+  resume:"Pays aux richesses minières immenses, la RDC est minée à l’est par des conflits armés à dimension régionale.",
+  enjeux:["Minerais critiques : environ 70 % du cobalt mondial.","Rébellion du M23, soutenue par le Rwanda selon l’ONU ; prise de Goma en janvier 2025.","Accord de paix RDC–Rwanda signé à Washington en juin 2025.","Crise humanitaire et déplacés."],
+  allies:"États-Unis (accord minerais), Union africaine",
+  actu:"La mise en œuvre de l’accord de paix reste lente sur le terrain.",
+  mots:["Minerais critiques","M23","Grands Lacs"] },
+
+{ id:"soudan", nom:"Soudan", drapeau:"🇸🇩", region:"Afrique", iso:["729"], capitale:"Khartoum (gouvernement replié à Port-Soudan)", pop:"≈ 50 millions",
+  statut:"En guerre civile depuis avril 2023",
+  resume:"Le conflit entre l’armée et les paramilitaires des Forces de soutien rapide (FSR) a provoqué l’une des pires crises humanitaires au monde.",
+  enjeux:["Affrontements armée (général al-Burhan) contre FSR (général « Hemedti »).","Darfour : El-Fasher tombée aux mains des FSR à l’automne 2025.","Famine et des millions de déplacés.","Ingérences étrangères et trafic d’or."],
+  allies:"Armée : Égypte, Arabie saoudite · FSR : soutiens extérieurs dénoncés par l’ONU",
+  actu:"Le 15 décembre 2026, l’armée a bombardé le quartier général des FSR à Nyala ; le Qatar et sept pays ont exprimé leur inquiétude.",
+  mots:["FSR","Darfour","Crise humanitaire"] },
+
+{ id:"afsud", nom:"Afrique du Sud", drapeau:"🇿🇦", region:"Afrique", iso:["710"], capitale:"Pretoria (exécutif)", pop:"≈ 64 millions",
+  statut:"BRICS · G20 · première économie industrielle d’Afrique",
+  resume:"Puissance africaine de premier plan, l’Afrique du Sud porte une diplomatie indépendante, souvent critique envers l’Occident.",
+  enjeux:["Voix du continent africain dans les instances mondiales.","Plainte pour génocide contre Israël devant la Cour internationale de justice (2023).","Tensions avec l’administration Trump.","Chômage et crise énergétique."],
+  allies:"BRICS, Union africaine",
+  actu:"Elle a été exclue du sommet du G20 de Miami par les États-Unis, une décision très critiquée.",
+  mots:["Nation arc-en-ciel","BRICS","Non-alignement"] },
+
+{ id:"yemen", nom:"Yémen", drapeau:"🇾🇪", region:"Moyen-Orient", iso:["887"], capitale:"Sanaa (contrôlée par les Houthis) ; Aden (gouvernement reconnu)", pop:"≈ 40 millions",
+  statut:"En guerre depuis 2014",
+  resume:"Divisé entre les Houthis soutenus par l’Iran et un gouvernement reconnu internationalement, le Yémen commande l’entrée de la mer Rouge.",
+  enjeux:["Détroit de Bab el-Mandeb, entre mer Rouge et golfe d’Aden.","Attaques houthies contre les navires depuis fin 2023.","Frappes contre l’Arabie saoudite et Israël.","Grave crise humanitaire."],
+  allies:"Houthis : Iran",
+  actu:"Le 9 décembre 2026, des missiles houthis ont visé Riyad, dans le sillage de la guerre régionale avec l’Iran.",
+  mots:["Bab el-Mandeb","Houthis","Mer Rouge"] }
+];
+
+const VEILLE = [
+{ date:"2026-12-15", region:"Amériques", titre:"Fin du sommet du G20 à Miami",
+  texte:"Réunis les 14 et 15 décembre en Floride, les dirigeants du G20 ont adopté une déclaration finale qui ne mentionne pas explicitement le changement climatique. Le Brésil ne s’y est pas associé. La présidence passe au Royaume-Uni, qui accueillera le sommet à Manchester en novembre 2027.",
+  pourquoi:"Le G20 reflète un monde où les grands sujets (climat, commerce) sont de plus en plus négociés selon les priorités du pays hôte.",
+  sources:[["Burkina24","https://burkina24.com/2026/12/16/g20-a-miami-une-declaration-finale-sans-reference-explicite-au-changement-climatique/"],["Institut Montaigne","https://institutmontaigne.org/expressions/g20-de-miami-le-monde-selon-donald-trump"]] },
+{ date:"2026-12-15", region:"Afrique", titre:"Soudan : l’armée frappe les FSR à Nyala",
+  texte:"L’armée soudanaise a bombardé le quartier général des Forces de soutien rapide à Nyala, au Darfour. Le Qatar et sept autres pays ont dit leur inquiétude face à l’escalade.",
+  pourquoi:"Le Soudan reste l’une des pires crises humanitaires au monde, avec un risque de contagion régionale.",
+  sources:[["Al Jazeera","https://aljazeera.com/news/2026/12/15/sudans-army-bombs-rsf-military-headquarters-in-nyala"]] },
+{ date:"2026-12-14", region:"Moyen-Orient", titre:"Ormuz : le détroit toujours verrouillé",
+  texte:"Depuis le début de la guerre fin février, l’Iran bloque le détroit d’Ormuz et vise les navires qui le franchissent sans son accord. Après plus de neuf mois, les négociations sur le détroit comme sur le nucléaire sont au point mort.",
+  pourquoi:"Ormuz est une artère vitale pour le pétrole et le gaz : son blocage pèse sur les prix de l’énergie dans le monde entier.",
+  sources:[["DH / Belga","https://www.dhnet.be/dernieres-depeches/2026/12/14/guerre-au-moyen-orient-un-navire-attaque-pres-doman-deux-marins-indiens-portes-disparus-WAJF3GPLERCZTCA56SNKJCFYSQ/"],["Al Jazeera","https://aljazeera.com/news/2026/12/18/how-long-can-us-hold-out-in-hormuz-as-iran-pushes-back-against-blockade"]] },
+{ date:"2026-12-14", region:"Moyen-Orient", titre:"Gaza : nouvelles frappes, condamnations",
+  texte:"Huit pays à majorité musulmane, dont l’Égypte, le Qatar et la Turquie, ont condamné de nouvelles frappes israéliennes sur Gaza. Israël et le Hamas s’accusent mutuellement de violer le cessez-le-feu d’octobre 2025.",
+  pourquoi:"La fragilité de la trêve conditionne l’arrivée d’une force de stabilisation et la reconstruction du territoire.",
+  sources:[["Paris Match Belgique","https://www.parismatch.be/actualites/monde/2026/12/14/guerre-au-moyen-orient-huit-pays-a-majorite-musulmane-condamnent-de-nouvelles-frappes-israeliennes-sur-gaza-GLNP5XOEPNCSBPC4AYHXGCCSQU/"]] },
+{ date:"2026-12-13", region:"Moyen-Orient", titre:"Israël : un nouveau gouvernement",
+  texte:"Le gouvernement dirigé par Gadi Eisenkot a pris ses fonctions ; Yaïr Lapid devient ministre des Affaires étrangères. La diplomatie israélienne adopte un ton nouveau sur la situation humanitaire à Gaza.",
+  pourquoi:"Un changement de majorité peut modifier la politique israélienne à Gaza, en Cisjordanie et face à l’Iran.",
+  sources:[["Le Temps","https://www.letemps.ch/en/world/live-middle-east-as-the-eisenkot-government-softens-its-tone-israeli-fire-continues-in-gaza"]] },
+{ date:"2026-12-10", region:"Europe", titre:"Ukraine : la diplomatie piétine",
+  texte:"Ukrainiens, Américains et Européens poursuivent leurs réunions hebdomadaires, notamment sur les garanties de sécurité. Côté russe, le Kremlin estime que les négociations sont à l’arrêt.",
+  pourquoi:"Les garanties de sécurité sont le nœud d’un éventuel accord : sans elles, Kyiv craint une nouvelle offensive.",
+  sources:[["Al Jazeera","https://www.aljazeera.com/amp/news/2026/12/10/ukraine-us-and-europe-weigh-peace-talks-with-russia"]] },
+{ date:"2026-12-09", region:"Moyen-Orient", titre:"Riyad touchée par un projectile",
+  texte:"Un projectile a frappé le Kingdom Centre, l’une des tours emblématiques de Riyad, faisant 13 blessés, malgré l’interception annoncée de missiles houthis.",
+  pourquoi:"La guerre régionale atteint désormais le cœur des monarchies du Golfe.",
+  sources:[["Enderi","https://enderi.fr/geopolitique/"]] },
+{ date:"2026-12-08", region:"Europe", titre:"Allemagne : l’AfD prend la tête d’un Land",
+  texte:"Pour la première fois, un ministre-président issu de l’AfD gouverne un Land, la Saxe-Anhalt. Le parti est en tête des sondages au niveau national.",
+  pourquoi:"La première économie européenne connaît une recomposition politique qui pourrait peser sur l’UE.",
+  sources:[["Revue Conflits","https://www.revueconflits.com/"]] },
+{ date:"2026-12-01", region:"Amériques", titre:"Venezuela : grâces et dette",
+  texte:"La présidente par intérim Delcy Rodríguez a promis des grâces pour des prisonniers politiques et une restructuration de la dette, estimée à 242 % du PIB. L’opposition réclame des élections dès 2027.",
+  pourquoi:"La transition engagée après la capture de Maduro en janvier 2026 reste incertaine.",
+  sources:[["DH / AFP","https://www.dhnet.be/dernieres-depeches/2026/12/02/venezuela-la-presidente-annonce-des-graces-politiques-veut-renegocier-la-dette-exterieure-LVPO7XQ44ZEX5HMNRUUFQBXX5M/"]] }
+];
+
+const QUIZ = [
+{ q:"Combien de membres permanents compte le Conseil de sécurité de l’ONU ?", r:["5","7","10","15"], b:0, e:"États-Unis, Chine, Russie, France et Royaume-Uni, chacun doté d’un droit de veto." },
+{ q:"Combien d’États sont membres de l’ONU ?", r:["193","185","201","176"], b:0, e:"Le Soudan du Sud, en 2011, est le dernier à avoir rejoint l’organisation." },
+{ q:"Quel détroit voyait passer environ un cinquième du pétrole mondial avant 2026 ?", r:["Ormuz","Malacca","Gibraltar","Bosphore"], b:0, e:"Situé entre l’Iran et Oman, il est verrouillé par l’Iran depuis la guerre de 2026." },
+{ q:"Quel pays est le plus peuplé du monde depuis 2023 ?", r:["Inde","Chine","États-Unis","Indonésie"], b:0, e:"L’Inde a dépassé la Chine, avec environ 1,45 milliard d’habitants." },
+{ q:"Quelle île produit l’essentiel des puces électroniques les plus avancées ?", r:["Taïwan","Japon","Corée du Sud","Singapour"], b:0, e:"Grâce à TSMC. On parle de « bouclier de silicium »." },
+{ q:"Quel texte régit le passage dans les détroits turcs ?", r:["Convention de Montreux (1936)","Traité de Lausanne (1923)","Traité de Sèvres (1920)","Accords de Dayton (1995)"], b:0, e:"Elle encadre notamment le passage des navires de guerre vers la mer Noire." },
+{ q:"Quels pays forment la Confédération des États du Sahel (AES) ?", r:["Mali, Burkina Faso, Niger","Mali, Tchad, Mauritanie","Niger, Tchad, Nigeria","Sénégal, Mali, Guinée"], b:0, e:"Ces trois pays dirigés par des juntes ont quitté la CEDEAO." },
+{ q:"En quelle année la Russie a-t-elle annexé la Crimée ?", r:["2014","2008","2022","2018"], b:0, e:"L’annexion, non reconnue par la grande majorité des États, date de mars 2014." },
+{ q:"Quel pays possède la deuxième zone économique exclusive du monde ?", r:["France","Australie","Russie","Canada"], b:0, e:"Grâce à ses outre-mer, présents dans tous les océans." },
+{ q:"Où s’est tenu le sommet du G20 en décembre 2026 ?", r:["Miami","Johannesburg","Londres","Rio de Janeiro"], b:0, e:"Au Trump National Doral, sous présidence américaine." },
+{ q:"Quel pays préside le G20 en 2027 ?", r:["Royaume-Uni","Inde","Afrique du Sud","Japon"], b:0, e:"Le prochain sommet est prévu à Manchester en novembre 2027." },
+{ q:"Quel pays a été exclu du sommet du G20 de Miami ?", r:["Afrique du Sud","Brésil","Russie","Turquie"], b:0, e:"Une décision de Washington, largement critiquée." },
+{ q:"Le Groenland est un territoire autonome de quel pays ?", r:["Danemark","Norvège","Canada","Islande"], b:0, e:"Il dispose d’une large autonomie, mais sa défense et sa diplomatie relèvent de Copenhague." },
+{ q:"Quel pays détient les plus grandes réserves prouvées de pétrole ?", r:["Venezuela","Arabie saoudite","Russie","Iran"], b:0, e:"Devant l’Arabie saoudite, même si sa production est bien plus faible." },
+{ q:"Au Soudan, l’armée affronte depuis 2023…", r:["Les Forces de soutien rapide","Les Houthis","Le Hamas","Le M23"], b:0, e:"Les FSR sont dirigées par le général Mohamed Hamdan Daglo, dit « Hemedti »." },
+{ q:"En quelle année ont été signés les accords d’Abraham ?", r:["2020","2015","2023","2010"], b:0, e:"Ils normalisent les relations entre Israël et plusieurs pays arabes, dont les Émirats." },
+{ q:"Quels pays composent le Quad ?", r:["États-Unis, Japon, Inde, Australie","États-Unis, Chine, Japon, Corée","Inde, Brésil, Chine, Russie","Royaume-Uni, États-Unis, Australie, Canada"], b:0, e:"Ce dialogue de sécurité vise à contrebalancer l’influence chinoise dans l’Indo-Pacifique." },
+{ q:"Quel pays produit environ 70 % du cobalt mondial ?", r:["RD Congo","Chine","Australie","Chili"], b:0, e:"Le cobalt est essentiel aux batteries des véhicules électriques." },
+{ q:"Le détroit de Bab el-Mandeb relie…", r:["La mer Rouge et le golfe d’Aden","La Méditerranée et l’Atlantique","La mer Noire et la Méditerranée","Le golfe Persique et l’océan Indien"], b:0, e:"Il borde le Yémen, d’où les Houthis attaquent les navires." },
+{ q:"Où siège l’OTAN ?", r:["Bruxelles","Genève","Washington","Strasbourg"], b:0, e:"L’Alliance compte 32 membres depuis l’adhésion de la Suède en 2024." },
+{ q:"Que prévoit l’article 5 du traité de l’OTAN ?", r:["La défense collective","La sortie de l’Alliance","Le droit de veto","Le budget commun"], b:0, e:"Une attaque contre un membre est considérée comme une attaque contre tous. Il n’a été invoqué qu’une fois, après le 11-Septembre." },
+{ q:"Combien d’États membres compte l’Union européenne ?", r:["27","28","25","30"], b:0, e:"Depuis le départ du Royaume-Uni en 2020." },
+{ q:"En quelle année la Chine a-t-elle lancé les Nouvelles routes de la soie ?", r:["2013","2001","2008","2019"], b:0, e:"Un vaste programme d’infrastructures reliant la Chine au reste du monde." },
+{ q:"Quand la guerre entre l’Iran, les États-Unis et Israël a-t-elle commencé ?", r:["Fin février 2026","Octobre 2023","Juin 2025","Janvier 2026"], b:0, e:"Le 28 février 2026, avec des frappes américaines et israéliennes contre l’Iran." },
+{ q:"Qui exerce la présidence par intérim du Venezuela fin 2026 ?", r:["Delcy Rodríguez","María Corina Machado","Edmundo González","Nicolás Maduro"], b:0, e:"Elle a été reconnue par Washington en mars 2026, après la capture de Maduro." },
+{ q:"Le « Quai d’Orsay » désigne…", r:["Le ministère français des Affaires étrangères","Le ministère des Armées","Le siège de l’Élysée","L’Assemblée nationale"], b:0, e:"Par métonymie, du nom de son adresse à Paris." },
+{ q:"Où le gouvernement soudanais s’est-il replié ?", r:["Port-Soudan","Khartoum","Nyala","El-Fasher"], b:0, e:"Sur la mer Rouge, loin des combats de la capitale." },
+{ q:"Que signifie « Sud global » ?", r:["Les pays émergents et en développement","Les pays de l’hémisphère Sud uniquement","Les pays du G7","Les pays sous sanctions"], b:0, e:"Une notion politique plus que géographique : l’Inde ou la Chine s’en réclament." },
+{ q:"Quel traité américain de 1979 encadre le soutien à Taïwan ?", r:["Taiwan Relations Act","Traité de San Francisco","Pacte de Manille","Accords de Shanghai"], b:0, e:"Il permet de fournir à Taïwan des moyens de se défendre, sans alliance formelle." },
+{ q:"Quelle organisation africaine le Mali, le Burkina et le Niger ont-ils quittée ?", r:["La CEDEAO","L’Union africaine","La Ligue arabe","La SADC"], b:0, e:"Retrait effectif en janvier 2025." }
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- stockage léger ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("boussole-"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("boussole-"+k, JSON.stringify(v)); }catch(e){} }
+};
+let lues = new Set(store.get("lues", []));
+let best = store.get("best", null);
+
+$("#majline").textContent = "MAJ " + MAJ;
+
+/* ---------- navigation ---------- */
+function go(v){
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-"+v));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0,0);
+  if(v === "fiches") renderFiches();
+  if(v === "quiz" && !quizState) renderQuizHome();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+
+/* ---------- index pays ---------- */
+const byIso = {};
+FICHES.forEach(f => f.iso.forEach(i => byIso[i] = f));
+const byId = {};
+FICHES.forEach(f => byId[f.id] = f);
+
+/* ---------- fiche détaillée ---------- */
+function openFiche(id){
+  const f = byId[id]; if(!f) return;
+  lues.add(id); store.set("lues", [...lues]);
+  const col = REGIONS[f.region];
+  $("#pan").innerHTML = `
+    <div class="grab"></div>
+    <div class="fhead"><span class="fl">${f.drapeau}</span>
+      <div><h3>${esc(f.nom)}</h3><span class="tag" style="background:${col}">${esc(f.region)}</span></div>
+      <button class="close" aria-label="Fermer">✕</button></div>
+    <div class="facts">
+      <div><span>Capitale</span>${esc(f.capitale)}</div>
+      <div><span>Population</span>${esc(f.pop)}</div>
+      <div class="full"><span>Statut</span>${esc(f.statut)}</div>
+    </div>
+    <p class="lead">${esc(f.resume)}</p>
+    <div class="sec">Les enjeux clés</div>
+    <ul class="enj">${f.enjeux.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+    <div class="sec">Alliés et partenaires</div>
+    <p style="font-size:14.5px">${esc(f.allies)}</p>
+    <div class="sec">Dernière actualité</div>
+    <div class="actu">${esc(f.actu)}</div>
+    <div class="sec">Mots-clés</div>
+    <div class="kw">${f.mots.map(m => `<span>${esc(m)}</span>`).join("")}</div>
+    <button class="btn" id="tomap">Voir sur la carte</button>`;
+  $("#sheet").classList.add("on");
+  document.body.style.overflow = "hidden";
+  $("#pan .close").onclick = closeFiche;
+  $("#tomap").onclick = () => { closeFiche(); go("carte"); focusCountry(f); };
+  $("#pan").scrollTop = 0;
+}
+function closeFiche(){ $("#sheet").classList.remove("on"); document.body.style.overflow = ""; if($("#v-fiches").classList.contains("on")) renderFiches(); }
+$("#sheet").addEventListener("click", e => { if(e.target.id === "sheet") closeFiche(); });
+
+/* ---------- carte ---------- */
+let svg, g, path, zoom, countries, hiddenRegions = new Set();
+function legend(){
+  $("#legend").innerHTML = Object.entries(REGIONS).map(([r,c]) =>
+    `<span data-r="${esc(r)}" class="${hiddenRegions.has(r)?"off":""}"><i style="background:${c}"></i>${esc(r)}</span>`).join("");
+  document.querySelectorAll("#legend span").forEach(s => s.onclick = () => {
+    const r = s.dataset.r; hiddenRegions.has(r) ? hiddenRegions.delete(r) : hiddenRegions.add(r);
+    legend(); paint();
+  });
+}
+function paint(){
+  if(!g) return;
+  g.selectAll("path").attr("class", d => byIso[d.id] && !hiddenRegions.has(byIso[d.id].region) ? "f" : "c")
+    .style("fill", d => { const f = byIso[d.id]; return f && !hiddenRegions.has(f.region) ? REGIONS[f.region] : null; });
+}
+function tip(html){ const t = $("#maptip"); if(!html){ t.style.display="none"; return; } t.innerHTML = html; t.style.display = "block"; }
+function focusCountry(f){
+  if(!svg || !countries) return;
+  const feats = countries.features.filter(d => f.iso.includes(d.id));
+  if(!feats.length) return;
+  const b = path.bounds({type:"FeatureCollection", features:feats});
+  const W = 960, H = 500;
+  const dx = b[1][0]-b[0][0], dy = b[1][1]-b[0][1], x = (b[0][0]+b[1][0])/2, y = (b[0][1]+b[1][1])/2;
+  const k = Math.max(1, Math.min(8, 0.55 / Math.max(dx/W, dy/H)));
+  svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - k*x, H/2 - k*y).scale(k));
+  g.selectAll("path").classed("sel", d => f.iso.includes(d.id));
+  tip(`${f.drapeau} <b>${esc(f.nom)}</b> — <a href="#" id="tipopen" style="color:var(--acc)">ouvrir la fiche</a>`);
+  $("#tipopen").onclick = e => { e.preventDefault(); openFiche(f.id); };
+}
+async function initMap(){
+  legend();
+  if(typeof d3 === "undefined" || typeof topojson === "undefined"){
+    $("#mapwrap").innerHTML = '<div class="maperr">La carte a besoin d’une connexion pour son premier chargement. Les fiches, le quiz et la veille restent disponibles.</div>';
+    return;
+  }
+  try{
+    const world = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+    countries = topojson.feature(world, world.objects.countries);
+    countries.features = countries.features.filter(d => d.properties.name !== "Antarctica");
+    const W = 960, H = 500;
+    const proj = d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]], countries);
+    path = d3.geoPath(proj);
+    svg = d3.select("#map").attr("viewBox", `0 0 ${W} ${H}`);
+    svg.append("rect").attr("width",W).attr("height",H).attr("fill","#0b1524");
+    g = svg.append("g");
+    g.selectAll("path").data(countries.features).join("path").attr("d", path)
+      .on("click", (ev, d) => {
+        const f = byIso[d.id];
+        g.selectAll("path").classed("sel", x => x === d);
+        if(f && !hiddenRegions.has(f.region)) openFiche(f.id);
+        else tip(`<b>${esc(d.properties.name)}</b> — pas encore de fiche pour ce pays.`);
+      });
+    paint();
+    zoom = d3.zoom().scaleExtent([1,10]).translateExtent([[0,0],[W,H]])
+      .on("zoom", ev => { g.attr("transform", ev.transform); g.selectAll("path").attr("stroke-width", 0.5/ev.transform.k); });
+    svg.call(zoom);
+    $("#zin").onclick = () => svg.transition().call(zoom.scaleBy, 1.6);
+    $("#zout").onclick = () => svg.transition().call(zoom.scaleBy, 1/1.6);
+    $("#zreset").onclick = () => { svg.transition().call(zoom.transform, d3.zoomIdentity); g.selectAll("path").classed("sel", false); tip(""); };
+  }catch(err){
+    $("#mapwrap").innerHTML = '<div class="maperr">Impossible de charger la carte pour le moment. Vérifie ta connexion puis recharge la page.</div>';
+  }
+}
+
+/* ---------- fiches ---------- */
+let filtreF = "Tous";
+function renderFiches(){
+  const n = FICHES.length, l = FICHES.filter(f => lues.has(f.id)).length;
+  $("#progF").innerHTML = `<b style="color:var(--txt)">${l} / ${n}</b> fiches consultées<div class="bar"><i style="width:${Math.round(l/n*100)}%"></i></div>`;
+  $("#chipsF").innerHTML = ["Tous", ...Object.keys(REGIONS)].map(r => `<button class="chip ${r===filtreF?"on":""}" data-r="${esc(r)}">${esc(r)}</button>`).join("");
+  document.querySelectorAll("#chipsF .chip").forEach(c => c.onclick = () => { filtreF = c.dataset.r; renderFiches(); });
+  const q = $("#q").value.trim().toLowerCase();
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const list = FICHES.filter(f => (filtreF === "Tous" || f.region === filtreF) &&
+    (!q || norm([f.nom, f.capitale, f.resume, ...f.mots, ...f.enjeux].join(" ")).includes(norm(q))));
+  $("#gridF").innerHTML = list.length ? list.map(f => `
+    <div class="tile" style="--c:${REGIONS[f.region]}" data-id="${f.id}">
+      ${lues.has(f.id) ? '<span class="lu">✓ lue</span>' : ""}
+      <span class="fl">${f.drapeau}</span><b>${esc(f.nom)}</b><small>${esc(f.region)}</small></div>`).join("")
+    : '<p class="sub">Aucune fiche ne correspond à ta recherche.</p>';
+  document.querySelectorAll("#gridF .tile").forEach(t => t.onclick = () => openFiche(t.dataset.id));
+}
+$("#q").addEventListener("input", renderFiches);
+
+/* ---------- quiz ---------- */
+let quizState = null;
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+function renderQuizHome(){
+  quizState = null;
+  $("#quizbox").innerHTML = `
+    <div class="modes">
+      <button class="mode" id="m-quiz"><span class="ic">🎯</span><b>Quiz express</b><small>10 questions tirées au hasard</small></button>
+      <button class="mode" id="m-flash"><span class="ic">🃏</span><b>Cartes mémoire</b><small>Révise les fiches en les retournant</small></button>
+    </div>
+    <div class="prog">${best !== null ? `Meilleur score : <b style="color:var(--acc)">${best} / 10</b>` : "Aucun quiz terminé pour l’instant. Lance-toi !"}<br>${QUIZ.length} questions dans la banque.</div>`;
+  $("#m-quiz").onclick = startQuiz;
+  $("#m-flash").onclick = startFlash;
+}
+function startQuiz(){
+  quizState = { qs: shuffle(QUIZ).slice(0,10).map(q => { const o = shuffle(q.r.map((t,i) => ({t, ok:i===q.b}))); return {...q, o}; }), i:0, s:0 };
+  showQ();
+}
+function showQ(){
+  const st = quizState, q = st.qs[st.i];
+  $("#quizbox").innerHTML = `<div class="qcard">
+    <div class="qmeta"><span>Question ${st.i+1} / ${st.qs.length}</span><span>Score : ${st.s}</span></div>
+    <div class="bar" style="margin:0 0 14px"><i style="width:${st.i/st.qs.length*100}%"></i></div>
+    <div class="qq">${esc(q.q)}</div>
+    ${q.o.map((o,i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join("")}
+    <div id="after"></div></div>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const pick = q.o[+b.dataset.i];
+    document.querySelectorAll(".opt").forEach((x,i) => { x.disabled = true; if(q.o[i].ok) x.classList.add("ok"); });
+    if(pick.ok) st.s++; else b.classList.add("ko");
+    const last = st.i === st.qs.length-1;
+    $("#after").innerHTML = `<div class="expl"><b style="color:${pick.ok?"var(--ok)":"var(--ko)"}">${pick.ok?"Bonne réponse !":"Pas tout à fait."}</b> ${esc(q.e)}</div>
+      <button class="btn" id="next">${last?"Voir mon score":"Question suivante"}</button>`;
+    $("#next").onclick = () => { if(last) endQuiz(); else { st.i++; showQ(); } };
+  });
+}
+function endQuiz(){
+  const s = quizState.s;
+  if(best === null || s > best){ best = s; store.set("best", s); }
+  const msg = s >= 9 ? "Excellent, tu maîtrises le sujet !" : s >= 7 ? "Très bien, encore un petit effort." : s >= 5 ? "Pas mal ! Relis quelques fiches et retente." : "C’est en forgeant… Les fiches t’attendent !";
+  $("#quizbox").innerHTML = `<div class="qcard score"><div class="big">${s} / 10</div><p style="margin:6px 0 2px">${msg}</p>
+    <p class="sub">Meilleur score : ${best} / 10</p>
+    <button class="btn" id="again">Rejouer</button><button class="btn ghost" id="home">Retour</button></div>`;
+  $("#again").onclick = startQuiz; $("#home").onclick = renderQuizHome;
+}
+function startFlash(){
+  const deck = shuffle(FICHES);
+  let i = 0;
+  quizState = { flash:true };
+  const show = () => {
+    const f = deck[i];
+    $("#quizbox").innerHTML = `
+      <div class="qmeta"><span>Carte ${i+1} / ${deck.length}</span><span>Touche la carte pour la retourner</span></div>
+      <div class="flash" id="fc"><div class="in">
+        <div class="fa"><span class="fl">${f.drapeau}</span><b>${esc(f.nom)}</b><small>Capitale ? Enjeu principal ?</small></div>
+        <div class="fa fb"><b style="font-size:17px">${esc(f.capitale)}</b><small style="color:var(--txt);font-size:14.5px;margin-top:10px">${esc(f.enjeux[0])}</small></div>
+      </div></div>
+      <div class="row"><button class="btn ghost" id="prev">← Précédente</button><button class="btn" id="nxt">Suivante →</button></div>
+      <button class="btn ghost" id="fiche">Ouvrir la fiche complète</button>
+      <button class="btn ghost" id="home">Retour</button>`;
+    $("#fc").onclick = () => $("#fc").classList.toggle("flip");
+    $("#prev").onclick = () => { i = (i-1+deck.length)%deck.length; show(); };
+    $("#nxt").onclick = () => { i = (i+1)%deck.length; show(); };
+    $("#fiche").onclick = () => openFiche(f.id);
+    $("#home").onclick = renderQuizHome;
+  };
+  show();
+}
+
+/* ---------- veille ---------- */
+let filtreV = "Tous";
+const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+function renderVeille(){
+  const regs = ["Tous", ...Object.keys(REGIONS).filter(r => VEILLE.some(v => v.region === r))];
+  $("#chipsV").innerHTML = regs.map(r => `<button class="chip ${r===filtreV?"on":""}" data-r="${esc(r)}">${esc(r)}</button>`).join("");
+  document.querySelectorAll("#chipsV .chip").forEach(c => c.onclick = () => { filtreV = c.dataset.r; renderVeille(); });
+  const list = VEILLE.filter(v => filtreV === "Tous" || v.region === filtreV).sort((a,b) => b.date.localeCompare(a.date));
+  $("#listV").innerHTML = `<div class="note">Sélection établie le ${VEILLE_MAJ} à partir de sources de presse. Chaque article renvoie à sa source pour aller plus loin.</div>` +
+    list.map(v => `<article class="news" style="--c:${REGIONS[v.region]}">
+      <div class="d"><span>${fmt(v.date)}</span>·<span>${esc(v.region)}</span></div>
+      <h4>${esc(v.titre)}</h4><p>${esc(v.texte)}</p>
+      <div class="why"><b>Pourquoi c’est important :</b> ${esc(v.pourquoi)}</div>
+      <div class="src">Source${v.sources.length>1?"s":""} : ${v.sources.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ")}</div>
+    </article>`).join("");
+}
+
+/* ---------- démarrage ---------- */
+let VEILLE_MAJ = MAJ;
+renderFiches(); renderVeille(); initMap();
+fetch("veille.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(d => {
+  if(d && Array.isArray(d.articles) && d.articles.length){
+    VEILLE.length = 0; d.articles.forEach(x => VEILLE.push(x));
+    if(d.maj){ VEILLE_MAJ = d.maj; $("#majline").textContent = "MAJ " + d.maj; }
+    renderVeille();
+  }
+}).catch(() => {});
+if("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent/.test(location.hostname)){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+})();
+
+</script>
+</body>
+</html>

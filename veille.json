@@ -1,0 +1,130 @@
+{
+ "maj": "21 décembre 2026",
+ "articles": [
+  {
+   "date": "2026-12-15",
+   "region": "Amériques",
+   "titre": "Fin du sommet du G20 à Miami",
+   "texte": "Réunis les 14 et 15 décembre en Floride, les dirigeants du G20 ont adopté une déclaration finale qui ne mentionne pas explicitement le changement climatique. Le Brésil ne s’y est pas associé. La présidence passe au Royaume-Uni, qui accueillera le sommet à Manchester en novembre 2027.",
+   "pourquoi": "Le G20 reflète un monde où les grands sujets (climat, commerce) sont de plus en plus négociés selon les priorités du pays hôte.",
+   "sources": [
+    [
+     "Burkina24",
+     "https://burkina24.com/2026/12/16/g20-a-miami-une-declaration-finale-sans-reference-explicite-au-changement-climatique/"
+    ],
+    [
+     "Institut Montaigne",
+     "https://institutmontaigne.org/expressions/g20-de-miami-le-monde-selon-donald-trump"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "region": "Afrique",
+   "titre": "Soudan : l’armée frappe les FSR à Nyala",
+   "texte": "L’armée soudanaise a bombardé le quartier général des Forces de soutien rapide à Nyala, au Darfour. Le Qatar et sept autres pays ont dit leur inquiétude face à l’escalade.",
+   "pourquoi": "Le Soudan reste l’une des pires crises humanitaires au monde, avec un risque de contagion régionale.",
+   "sources": [
+    [
+     "Al Jazeera",
+     "https://aljazeera.com/news/2026/12/15/sudans-army-bombs-rsf-military-headquarters-in-nyala"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "region": "Moyen-Orient",
+   "titre": "Ormuz : le détroit toujours verrouillé",
+   "texte": "Depuis le début de la guerre fin février, l’Iran bloque le détroit d’Ormuz et vise les navires qui le franchissent sans son accord. Après plus de neuf mois, les négociations sur le détroit comme sur le nucléaire sont au point mort.",
+   "pourquoi": "Ormuz est une artère vitale pour le pétrole et le gaz : son blocage pèse sur les prix de l’énergie dans le monde entier.",
+   "sources": [
+    [
+     "DH / Belga",
+     "https://www.dhnet.be/dernieres-depeches/2026/12/14/guerre-au-moyen-orient-un-navire-attaque-pres-doman-deux-marins-indiens-portes-disparus-WAJF3GPLERCZTCA56SNKJCFYSQ/"
+    ],
+    [
+     "Al Jazeera",
+     "https://aljazeera.com/news/2026/12/18/how-long-can-us-hold-out-in-hormuz-as-iran-pushes-back-against-blockade"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "region": "Moyen-Orient",
+   "titre": "Gaza : nouvelles frappes, condamnations",
+   "texte": "Huit pays à majorité musulmane, dont l’Égypte, le Qatar et la Turquie, ont condamné de nouvelles frappes israéliennes sur Gaza. Israël et le Hamas s’accusent mutuellement de violer le cessez-le-feu d’octobre 2025.",
+   "pourquoi": "La fragilité de la trêve conditionne l’arrivée d’une force de stabilisation et la reconstruction du territoire.",
+   "sources": [
+    [
+     "Paris Match Belgique",
+     "https://www.parismatch.be/actualites/monde/2026/12/14/guerre-au-moyen-orient-huit-pays-a-majorite-musulmane-condamnent-de-nouvelles-frappes-israeliennes-sur-gaza-GLNP5XOEPNCSBPC4AYHXGCCSQU/"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "region": "Moyen-Orient",
+   "titre": "Israël : un nouveau gouvernement",
+   "texte": "Le gouvernement dirigé par Gadi Eisenkot a pris ses fonctions ; Yaïr Lapid devient ministre des Affaires étrangères. La diplomatie israélienne adopte un ton nouveau sur la situation humanitaire à Gaza.",
+   "pourquoi": "Un changement de majorité peut modifier la politique israélienne à Gaza, en Cisjordanie et face à l’Iran.",
+   "sources": [
+    [
+     "Le Temps",
+     "https://www.letemps.ch/en/world/live-middle-east-as-the-eisenkot-government-softens-its-tone-israeli-fire-continues-in-gaza"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "region": "Europe",
+   "titre": "Ukraine : la diplomatie piétine",
+   "texte": "Ukrainiens, Américains et Européens poursuivent leurs réunions hebdomadaires, notamment sur les garanties de sécurité. Côté russe, le Kremlin estime que les négociations sont à l’arrêt.",
+   "pourquoi": "Les garanties de sécurité sont le nœud d’un éventuel accord : sans elles, Kyiv craint une nouvelle offensive.",
+   "sources": [
+    [
+     "Al Jazeera",
+     "https://www.aljazeera.com/amp/news/2026/12/10/ukraine-us-and-europe-weigh-peace-talks-with-russia"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "region": "Moyen-Orient",
+   "titre": "Riyad touchée par un projectile",
+   "texte": "Un projectile a frappé le Kingdom Centre, l’une des tours emblématiques de Riyad, faisant 13 blessés, malgré l’interception annoncée de missiles houthis.",
+   "pourquoi": "La guerre régionale atteint désormais le cœur des monarchies du Golfe.",
+   "sources": [
+    [
+     "Enderi",
+     "https://enderi.fr/geopolitique/"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "region": "Europe",
+   "titre": "Allemagne : l’AfD prend la tête d’un Land",
+   "texte": "Pour la première fois, un ministre-président issu de l’AfD gouverne un Land, la Saxe-Anhalt. Le parti est en tête des sondages au niveau national.",
+   "pourquoi": "La première économie européenne connaît une recomposition politique qui pourrait peser sur l’UE.",
+   "sources": [
+    [
+     "Revue Conflits",
+     "https://www.revueconflits.com/"
+    ]
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "region": "Amériques",
+   "titre": "Venezuela : grâces et dette",
+   "texte": "La présidente par intérim Delcy Rodríguez a promis des grâces pour des prisonniers politiques et une restructuration de la dette, estimée à 242 % du PIB. L’opposition réclame des élections dès 2027.",
+   "pourquoi": "La transition engagée après la capture de Maduro en janvier 2026 reste incertaine.",
+   "sources": [
+    [
+     "DH / AFP",
+     "https://www.dhnet.be/dernieres-depeches/2026/12/02/venezuela-la-presidente-annonce-des-graces-politiques-veut-renegocier-la-dette-exterieure-LVPO7XQ44ZEX5HMNRUUFQBXX5M/"
+    ]
+   ]
+  }
+ ]
+}
