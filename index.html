@@ -30,7 +30,7 @@ main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;
 h2{font-size:21px;margin:4px 0 4px}
 .sub{color:var(--mut);font-size:14px;margin-bottom:12px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav button.on{color:var(--acc)}
 /* carte */
@@ -124,6 +124,22 @@ ul.enj li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height
 .news .src a{color:#8ab6ff}
 .note{font-size:12.5px;color:var(--mut);background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .install{display:none}
+.strat{display:grid;gap:8px}
+.strat div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
+.strat span{display:block;font-size:12px;color:var(--acc);font-weight:700;margin-bottom:2px}
+.plink{cursor:pointer;border-color:var(--acc)!important}
+#map g.pt{cursor:pointer}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+details.acc summary{list-style:none;cursor:pointer;padding:13px 40px 13px 14px;font-weight:600;font-size:15.5px;position:relative}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:after{content:"+";position:absolute;right:15px;top:10px;font-size:20px;color:var(--acc)}
+details.acc[open] summary:after{content:"−"}
+details.acc summary small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+details.acc > *:not(summary){margin:0 14px 12px;font-size:14.5px}
+details.acc .ex{background:var(--bg);border-radius:10px;padding:9px 11px;color:var(--mut);font-size:13.5px}
+details.acc .ex b{color:var(--acc)}
+details.acc .facts{margin:0 14px 12px}
+details.acc .btn{width:calc(100% - 28px)}
 .credit{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px}
 .credit b{color:var(--txt)}
 </style>
@@ -155,6 +171,13 @@ ul.enj li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height
     <div class="grid" id="gridF"></div>
   </section>
 
+  <section id="v-comprendre" class="view">
+    <h2>Comprendre</h2>
+    <p class="sub" style="margin-bottom:8px">Notions de géostratégie, points stratégiques et grandes alliances.</p>
+    <div class="chips" id="chipsC"></div>
+    <div id="listC"></div>
+  </section>
+
   <section id="v-quiz" class="view">
     <h2>Quiz et révisions</h2>
     <p class="sub">Teste tes connaissances et révise les fiches.</p>
@@ -175,6 +198,7 @@ ul.enj li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height
 <nav>
   <button data-v="carte" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Carte</button>
   <button data-v="fiches"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Fiches</button>
+  <button data-v="comprendre"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.8L21 9.6l-4.8 4.3 1.3 6.3L12 17l-5.5 3.2 1.3-6.3L3 9.6l6.4-.8z"/></svg>Comprendre</button>
   <button data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Quiz</button>
   <button data-v="veille"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Veille</button>
 </nav>
@@ -452,6 +476,93 @@ const QUIZ = [
 { q:"Quelle organisation africaine le Mali, le Burkina et le Niger ont-ils quittée ?", r:["La CEDEAO","L’Union africaine","La Ligue arabe","La SADC"], b:0, e:"Retrait effectif en janvier 2025." }
 ];
 
+const STRAT = {
+usa:{obj:"Rester la première puissance mondiale et empêcher l’émergence d’un rival capable de la concurrencer, en priorité la Chine.",moy:"Premier budget militaire du monde, 11 groupes aéronavals, dollar comme monnaie de réserve, avance technologique.",lev:"Sanctions financières, contrôle des exportations de technologies, droits de douane, réseau d’alliances et de bases dans le monde entier."},
+chine:{obj:"Redevenir la première puissance mondiale d’ici 2049, récupérer Taïwan et sécuriser ses routes d’approvisionnement.",moy:"Deuxième économie mondiale, première marine du monde en nombre de navires, industrie dominante (terres rares, batteries, solaire).",lev:"Prêts et infrastructures (routes de la soie), dépendance commerciale de ses partenaires, contrôle des métaux critiques, pressions en « zone grise »."},
+russie:{obj:"Retrouver un statut de grande puissance, contrôler son « étranger proche » et repousser l’OTAN de ses frontières.",moy:"Premier arsenal nucléaire, armée aguerrie par la guerre, immensité du territoire, gaz et pétrole.",lev:"Énergie, menace nucléaire, guerre hybride (cyber, désinformation), mercenaires et Africa Corps, veto à l’ONU."},
+ukraine:{obj:"Préserver son indépendance, récupérer ses territoires et s’ancrer durablement à l’Ouest.",moy:"Armée nombreuse et expérimentée, industrie de drones très innovante, soutien financier et militaire occidental.",lev:"Frappes à longue portée en Russie, céréales (grenier à blé), diplomatie auprès des Européens."},
+france:{obj:"Peser dans le monde au-delà de sa taille et bâtir une Europe capable de se défendre elle-même.",moy:"Dissuasion nucléaire autonome, siège permanent à l’ONU, armée projetable, outre-mer sur tous les océans.",lev:"Industrie d’armement (Rafale), diplomatie et francophonie, influence au sein de l’UE."},
+allemagne:{obj:"Assurer sa sécurité face à la Russie tout en préservant son modèle industriel exportateur.",moy:"Première économie européenne, budget de défense en forte hausse, industrie de pointe.",lev:"Poids financier dans l’UE, commerce extérieur, l’un des principaux soutiens de l’Ukraine."},
+iran:{obj:"Assurer la survie du régime, contester la présence américaine et s’imposer comme puissance régionale.",moy:"Missiles balistiques et drones, Gardiens de la révolution, réseau de groupes alliés dans la région.",lev:"Contrôle du détroit d’Ormuz, programme nucléaire comme moyen de pression, « axe de la résistance »."},
+israel:{obj:"Garantir sa sécurité face à toutes les menaces et conserver sa supériorité militaire régionale.",moy:"Armée parmi les plus avancées, renseignement réputé, défense antimissile multicouche, dissuasion nucléaire non déclarée.",lev:"Alliance étroite avec les États-Unis, frappes préventives, technologies de défense et de cybersécurité."},
+palestine:{obj:"Obtenir un État souverain et viable, et mettre fin à l’occupation.",moy:"Reconnaissance internationale croissante, statut d’observateur à l’ONU, diaspora.",lev:"Diplomatie à l’ONU et devant les juridictions internationales (CIJ, CPI), soutien des opinions publiques."},
+arabie:{obj:"Préparer l’après-pétrole et devenir la puissance arabe de référence face à l’Iran.",moy:"Revenus pétroliers, fonds souverain parmi les plus riches du monde, achats d’armement.",lev:"Production de pétrole (OPEP+) pour peser sur les prix, investissements massifs, diplomatie religieuse (lieux saints)."},
+turquie:{obj:"Devenir une puissance autonome entre Europe, Russie et Moyen-Orient.",moy:"Deuxième armée de l’OTAN, industrie de drones exportatrice, position de carrefour.",lev:"Contrôle des détroits, accueil de réfugiés syriens, médiation entre belligérants, influence dans le monde turcophone."},
+inde:{obj:"Devenir une grande puissance tout en gardant les mains libres, sans s’aligner sur aucun bloc.",moy:"Démographie, croissance rapide, armée nombreuse, arme nucléaire, industrie numérique.",lev:"Poids dans le Sud global, partenariats avec tous (États-Unis, Russie, Europe), marché intérieur gigantesque."},
+taiwan:{obj:"Préserver son autonomie et sa démocratie sans provoquer de guerre avec Pékin.",moy:"Défense insulaire (« stratégie du porc-épic »), armement américain, économie de haute technologie.",lev:"Domination des semi-conducteurs avancés, qui rend l’île indispensable au monde (« bouclier de silicium »)."},
+japon:{obj:"Contenir la Chine et la Corée du Nord en restant arrimé à l’allié américain.",moy:"Forces d’autodéfense modernes, budget de défense en hausse, économie technologique.",lev:"Alliance avec les États-Unis, aide au développement en Asie, partenariats (Australie, Philippines, Inde)."},
+"coree-nord":{obj:"Assurer la survie du régime en rendant toute attaque trop coûteuse.",moy:"Arme nucléaire, missiles de toutes portées, armée très nombreuse.",lev:"Chantage nucléaire, essais de missiles, vente d’armes et de soldats à la Russie."},
+bresil:{obj:"Être reconnu comme grande puissance du Sud et réformer la gouvernance mondiale.",moy:"Géant agricole et minier, Amazonie, poids démographique.",lev:"Diplomatie climatique, BRICS, rôle de médiateur, exportations agricoles."},
+venezuela:{obj:"Réussir la transition et relancer une économie effondrée.",moy:"Réserves pétrolières immenses mais production affaiblie.",lev:"Accès au pétrole pour les investisseurs étrangers, négociations avec Washington."},
+groenland:{obj:"Gagner en autonomie, voire en indépendance, sans tomber sous la coupe d’une grande puissance.",moy:"Position arctique clé, sous-sol riche, autonomie politique étendue.",lev:"Accès aux minerais et aux routes arctiques, base de Pituffik, jeu entre Danemark, États-Unis et UE."},
+sahel:{obj:"Reprendre le contrôle de leur territoire et affirmer leur souveraineté face aux anciennes puissances partenaires.",moy:"Armées nationales, mutualisation au sein de l’AES, soutien russe.",lev:"Discours souverainiste, ressources minières (or, uranium), choix des partenaires (Russie, Turquie, Chine)."},
+rdc:{obj:"Restaurer l’autorité de l’État à l’est et tirer profit de ses minerais.",moy:"Réserves minières parmi les plus riches du monde, population nombreuse.",lev:"Cobalt et coltan indispensables à la transition énergétique, accords avec les États-Unis et la Chine."},
+soudan:{obj:"Pour chaque camp : l’emporter militairement et contrôler l’État et ses ressources.",moy:"Armée régulière d’un côté, paramilitaires FSR de l’autre, soutiens étrangers.",lev:"Or, accès à la mer Rouge, alliances régionales."},
+afsud:{obj:"Porter la voix de l’Afrique et défendre un monde multipolaire.",moy:"Économie la plus industrialisée d’Afrique, institutions solides, ressources minières.",lev:"BRICS, Union africaine, recours au droit international (CIJ)."},
+yemen:{obj:"Pour les Houthis : se faire reconnaître comme pouvoir légitime et peser sur la région.",moy:"Missiles et drones fournis ou inspirés par l’Iran, contrôle du nord du pays.",lev:"Menace sur la navigation en mer Rouge et à Bab el-Mandeb."}
+};
+
+const POINTS = [
+{id:"ormuz",nom:"Détroit d’Ormuz",c:[56.3,26.6],cat:"Détroit",txt:"Passage d’une quarantaine de kilomètres entre l’Iran et Oman, seule sortie du golfe Persique.",enjeu:"Environ un cinquième du pétrole mondial y transitait avant 2026. L’Iran le verrouille depuis la guerre de février 2026.",fiche:"iran"},
+{id:"bab",nom:"Détroit de Bab el-Mandeb",c:[43.4,12.6],cat:"Détroit",txt:"« Porte des lamentations » entre le Yémen et Djibouti, à l’entrée de la mer Rouge.",enjeu:"Passage obligé vers le canal de Suez. Les attaques houthies depuis fin 2023 ont détourné une grande partie du trafic.",fiche:"yemen"},
+{id:"suez",nom:"Canal de Suez",c:[32.35,30.6],cat:"Canal",txt:"Canal égyptien de 193 km reliant la Méditerranée à la mer Rouge, ouvert en 1869.",enjeu:"Route la plus courte entre l’Asie et l’Europe et source majeure de devises pour l’Égypte."},
+{id:"malacca",nom:"Détroit de Malacca",c:[101,2.5],cat:"Détroit",txt:"Couloir maritime entre la Malaisie et l’Indonésie, au pied de Singapour.",enjeu:"L’un des passages les plus fréquentés du monde : une grande partie du pétrole importé par la Chine y passe. Pékin parle du « dilemme de Malacca ».",fiche:"chine"},
+{id:"bosphore",nom:"Bosphore et Dardanelles",c:[29.05,41.1],cat:"Détroit",txt:"Détroits turcs reliant la mer Noire à la Méditerranée, encadrés par la Convention de Montreux (1936).",enjeu:"Seul accès maritime de la flotte russe de la mer Noire vers la Méditerranée.",fiche:"turquie"},
+{id:"gibraltar",nom:"Détroit de Gibraltar",c:[-5.6,35.95],cat:"Détroit",txt:"Environ 14 km séparent l’Espagne du Maroc.",enjeu:"Porte de la Méditerranée sur l’Atlantique, zone de passage migratoire et de surveillance militaire."},
+{id:"panama",nom:"Canal de Panama",c:[-79.7,9.1],cat:"Canal",txt:"Canal de 80 km reliant l’Atlantique au Pacifique, ouvert en 1914.",enjeu:"Vital pour le commerce américain ; fragilisé par les sécheresses, il est aussi l’objet de rivalités sino-américaines."},
+{id:"taiwan-d",nom:"Détroit de Taïwan",c:[119.6,24.2],cat:"Détroit",txt:"Bras de mer d’environ 180 km entre la Chine continentale et Taïwan.",enjeu:"Point chaud le plus surveillé d’Asie : une grande part des porte-conteneurs du monde y passe.",fiche:"taiwan"},
+{id:"mcm",nom:"Mer de Chine méridionale",c:[114,10],cat:"Zone disputée",txt:"Mer bordée par la Chine, le Vietnam, les Philippines, la Malaisie et Brunei.",enjeu:"Pékin y revendique près de 90 % des eaux et y a bâti des îles artificielles militarisées, malgré une décision d’arbitrage de 2016.",fiche:"chine"},
+{id:"cap",nom:"Cap de Bonne-Espérance",c:[18.5,-34.4],cat:"Route maritime",txt:"Pointe sud-ouest de l’Afrique.",enjeu:"Route de contournement quand la mer Rouge et Suez deviennent dangereuses : plus longue d’environ 10 à 14 jours.",fiche:"afsud"},
+{id:"arctique",nom:"Route maritime du Nord",c:[100,76],cat:"Route maritime",txt:"Passage le long des côtes russes de l’Arctique.",enjeu:"La fonte des glaces raccourcit fortement le trajet Asie–Europe. La Russie en contrôle l’accès.",fiche:"russie"},
+{id:"suwalki",nom:"Corridor de Suwałki",c:[23.2,54.2],cat:"Zone disputée",txt:"Bande de terre de 65 à 100 km de large entre la Pologne et la Lituanie, coincée entre la Biélorussie et l’enclave russe de Kaliningrad.",enjeu:"Considéré comme le point le plus vulnérable de l’OTAN : s’il était coupé, les pays baltes seraient isolés.",fiche:"russie"}
+];
+
+const NOTIONS = [
+{t:"Géopolitique ou géostratégie ?",d:"La géopolitique étudie les rivalités de pouvoir sur des territoires. La géostratégie s’intéresse aux moyens, surtout militaires, que les États emploient pour atteindre leurs objectifs dans l’espace : bases, routes, détroits, alliances.",ex:"Contrôler un détroit est un objectif géostratégique."},
+{t:"Hard power, soft power, smart power",d:"Concepts popularisés par Joseph Nye. Le hard power contraint par la force militaire ou économique ; le soft power attire par la culture, les valeurs ou l’image ; le smart power combine les deux.",ex:"Hollywood et les universités américaines sont du soft power."},
+{t:"La dissuasion nucléaire",d:"Posséder l’arme nucléaire pour qu’aucun adversaire n’ose attaquer, car les dommages qu’il subirait seraient inacceptables. Neuf États en disposent.",ex:"La France applique une dissuasion « strictement défensive »."},
+{t:"Le Heartland (Mackinder)",d:"En 1904, le Britannique Halford Mackinder affirme que celui qui contrôle le cœur de l’Eurasie (le « Heartland », de l’Europe de l’Est à la Sibérie) peut dominer le monde.",ex:"Cette théorie inspire encore la vision russe de sa sphère d’influence."},
+{t:"Le Rimland (Spykman)",d:"L’Américain Nicholas Spykman répond dans les années 1940 que la clé est plutôt le « Rimland », la ceinture côtière qui entoure l’Eurasie (Europe de l’Ouest, Moyen-Orient, Asie du Sud et de l’Est).",ex:"Les alliances américaines en Europe et en Asie suivent cette logique."},
+{t:"La puissance maritime (Mahan)",d:"L’amiral américain Alfred Mahan (fin du XIXe siècle) montre que la maîtrise des mers et des routes commerciales fait les grandes puissances.",ex:"La Chine construit aujourd’hui la plus grande marine du monde en nombre de navires."},
+{t:"L’équilibre des puissances",d:"Principe selon lequel les États s’allient pour empêcher qu’une seule puissance domine les autres.",ex:"L’Inde se rapproche des États-Unis pour équilibrer la Chine."},
+{t:"Le piège de Thucydide",d:"Expression de Graham Allison : quand une puissance montante menace une puissance établie, le risque de guerre augmente fortement. Référence à la guerre entre Athènes et Sparte.",ex:"Souvent appliqué à la rivalité entre la Chine et les États-Unis."},
+{t:"Monde multipolaire",d:"Un monde où plusieurs grands pôles de puissance coexistent, au lieu d’une ou deux superpuissances dominantes.",ex:"Les BRICS défendent un monde multipolaire."},
+{t:"Sphère d’influence",d:"Zone où une puissance estime avoir des intérêts privilégiés et refuse l’ingérence des autres.",ex:"La Russie parle de son « étranger proche »."},
+{t:"Guerre hybride et zone grise",d:"Actions hostiles qui restent sous le seuil de la guerre ouverte : cyberattaques, désinformation, sabotages, milices non identifiées, pression maritime.",ex:"Survols de drones au-dessus d’infrastructures européennes."},
+{t:"Géoéconomie et sanctions",d:"Utiliser l’économie comme arme : sanctions, embargos, droits de douane, contrôle des exportations, dépendances commerciales.",ex:"Les restrictions américaines sur les puces vendues à la Chine."},
+{t:"Le collier de perles",d:"Expression désignant le réseau de ports et de points d’appui que la Chine développe le long des routes maritimes de l’océan Indien.",ex:"Gwadar au Pakistan, Hambantota au Sri Lanka, Djibouti."},
+{t:"La souveraineté westphalienne",d:"Depuis les traités de Westphalie (1648), l’ordre international repose sur des États souverains, égaux en droit, qui ne s’ingèrent pas dans les affaires des autres.",ex:"Principe inscrit dans la Charte des Nations unies (1945)."}
+];
+
+const ALLIANCES = [
+{s:"ONU",n:"Organisation des Nations unies",type:"Universelle",date:"1945",m:"193 États",d:"Maintien de la paix et coopération internationale. Le Conseil de sécurité compte 5 membres permanents dotés d’un droit de veto.",enjeu:"Souvent paralysée par les vetos croisés sur l’Ukraine ou le Moyen-Orient."},
+{s:"OTAN",n:"Organisation du traité de l’Atlantique Nord",type:"Militaire",date:"1949",m:"32 États (Finlande en 2023, Suède en 2024)",d:"Alliance de défense collective : une attaque contre un membre est une attaque contre tous (article 5).",enjeu:"Débat sur la hausse des budgets de défense et sur l’engagement américain."},
+{s:"UE",n:"Union européenne",type:"Politique et économique",date:"1993 (héritière de la CEE de 1957)",m:"27 États",d:"Marché unique, monnaie commune pour 21 pays, politiques communes.",enjeu:"Construire une défense européenne et gérer l’élargissement (Ukraine, Balkans, Moldavie)."},
+{s:"G7",n:"Groupe des Sept",type:"Forum économique",date:"1975",m:"États-Unis, Japon, Allemagne, Royaume-Uni, France, Italie, Canada (+ UE)",d:"Club des grandes démocraties industrialisées.",enjeu:"Coordonner les sanctions contre la Russie et le soutien à l’Ukraine."},
+{s:"G20",n:"Groupe des Vingt",type:"Forum économique",date:"1999 (sommets depuis 2008)",m:"19 États + UE + Union africaine",d:"Rassemble les grandes économies développées et émergentes, environ 85 % du PIB mondial.",enjeu:"Présidence américaine en 2026 (Miami), britannique en 2027."},
+{s:"BRICS",n:"Brésil, Russie, Inde, Chine, Afrique du Sud",type:"Forum des émergents",date:"2009 (BRIC), Afrique du Sud en 2010",m:"10 membres depuis les élargissements de 2024-2025 (Égypte, Éthiopie, Iran, Émirats, Indonésie)",d:"Porte la voix du Sud global et conteste la domination occidentale des institutions.",enjeu:"Groupe hétérogène : l’Inde et la Chine y sont rivales."},
+{s:"OCS",n:"Organisation de coopération de Shanghai",type:"Sécurité régionale",date:"2001",m:"10 États dont la Chine, la Russie, l’Inde, le Pakistan, l’Iran",d:"Coopération sécuritaire et économique en Eurasie.",enjeu:"Vitrine d’un ordre alternatif mené par Pékin et Moscou."},
+{s:"Quad",n:"Dialogue quadrilatéral pour la sécurité",type:"Sécurité",date:"2007, relancé en 2017",m:"États-Unis, Japon, Inde, Australie",d:"Coopération dans l’Indo-Pacifique face à la montée de la Chine.",enjeu:"L’Inde refuse d’en faire une alliance militaire."},
+{s:"AUKUS",n:"Australie, Royaume-Uni, États-Unis",type:"Militaire",date:"2021",m:"3 États",d:"Pacte de défense prévoyant notamment des sous-marins à propulsion nucléaire pour l’Australie.",enjeu:"Sa création a annulé un contrat de sous-marins français, provoquant une crise diplomatique."},
+{s:"ASEAN",n:"Association des nations de l’Asie du Sud-Est",type:"Régionale",date:"1967",m:"11 États (Timor oriental depuis 2025)",d:"Coopération politique et économique en Asie du Sud-Est.",enjeu:"Divisée face aux revendications chinoises en mer de Chine méridionale."},
+{s:"UA",n:"Union africaine",type:"Continentale",date:"2002 (héritière de l’OUA de 1963)",m:"55 États",d:"Paix, intégration et développement du continent. Membre du G20 depuis 2023.",enjeu:"Coups d’État à répétition en Afrique de l’Ouest."},
+{s:"CEDEAO",n:"Communauté économique des États de l’Afrique de l’Ouest",type:"Régionale",date:"1975",m:"12 États depuis le départ du Mali, du Burkina Faso et du Niger (2025)",d:"Libre circulation et intégration économique en Afrique de l’Ouest.",enjeu:"Concurrencée par la Confédération des États du Sahel (AES)."},
+{s:"Ligue arabe",n:"Ligue des États arabes",type:"Régionale",date:"1945",m:"22 membres",d:"Coordination politique des pays arabes.",enjeu:"Divisions internes sur Israël, l’Iran et la Syrie."},
+{s:"OPEP+",n:"Organisation des pays exportateurs de pétrole et alliés",type:"Économique (énergie)",date:"1960 (OPEP), 2016 (OPEP+)",m:"Membres de l’OPEP, menés par l’Arabie saoudite, et alliés dont la Russie",d:"Coordonne la production de pétrole pour peser sur les prix.",enjeu:"Le blocage d’Ormuz en 2026 bouleverse le marché."}
+];
+
+QUIZ.push(
+{ q:"Qui a théorisé le « Heartland » en 1904 ?", r:["Halford Mackinder","Alfred Mahan","Nicholas Spykman","Joseph Nye"], b:0, e:"Selon lui, contrôler le cœur de l’Eurasie permet de dominer le monde." },
+{ q:"Le « soft power » désigne…", r:["La puissance d’attraction (culture, valeurs)","La puissance militaire","La puissance nucléaire","La puissance commerciale par les sanctions"], b:0, e:"Concept de Joseph Nye : convaincre plutôt que contraindre." },
+{ q:"Le « piège de Thucydide » décrit…", r:["Le risque de guerre entre une puissance montante et une puissance établie","Une ruse militaire grecque","Le blocage du Conseil de sécurité","Une crise financière"], b:0, e:"Expression de Graham Allison, souvent appliquée à la Chine et aux États-Unis." },
+{ q:"Quel corridor est considéré comme le point faible de l’OTAN ?", r:["Le corridor de Suwałki","Le corridor de Wakhan","Le corridor de Lachin","Le corridor de Dantzig"], b:0, e:"Entre la Biélorussie et Kaliningrad, il relie les pays baltes au reste de l’Alliance." },
+{ q:"Quels pays forment l’AUKUS ?", r:["Australie, Royaume-Uni, États-Unis","Autriche, Ukraine, États-Unis","Australie, Ukraine, Suède","Arabie saoudite, Koweït, Émirats arabes unis"], b:0, e:"Pacte de 2021 qui a fait perdre à la France un contrat de sous-marins." },
+{ q:"Que désigne le « collier de perles » ?", r:["Les points d’appui chinois dans l’océan Indien","Les îles du Pacifique sous protection française","Les bases américaines au Japon","Les pays du golfe Persique"], b:0, e:"Ports comme Gwadar (Pakistan), Hambantota (Sri Lanka) ou la base de Djibouti." },
+{ q:"Combien d’États membres compte l’Union africaine ?", r:["55","54","48","60"], b:0, e:"Elle est membre du G20 depuis 2023." },
+{ q:"En quelle année le canal de Suez a-t-il été ouvert ?", r:["1869","1914","1956","1890"], b:0, e:"Il a été nationalisé par l’Égypte en 1956, ce qui a provoqué la crise de Suez." },
+{ q:"Le « dilemme de Malacca » concerne surtout…", r:["La Chine","Le Japon","L’Inde","L’Australie"], b:0, e:"Une grande part du pétrole importé par Pékin passe par ce détroit facilement bloquable." }
+);
+
 </script>
 <script>
 (function(){
@@ -503,6 +614,9 @@ function openFiche(id){
     <p class="lead">${esc(f.resume)}</p>
     <div class="sec">Les enjeux clés</div>
     <ul class="enj">${f.enjeux.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+    ${STRAT[f.id] ? `<div class="sec">Sa stratégie</div>
+    <div class="strat"><div><span>🎯 Objectifs</span>${esc(STRAT[f.id].obj)}</div><div><span>🛠️ Moyens</span>${esc(STRAT[f.id].moy)}</div><div><span>🎛️ Leviers d’influence</span>${esc(STRAT[f.id].lev)}</div></div>` : ""}
+    ${POINTS.some(p => p.fiche === f.id) ? `<div class="sec">Points stratégiques liés</div><div class="kw">${POINTS.filter(p => p.fiche === f.id).map(p => `<span class="plink" data-p="${p.id}">⚓ ${esc(p.nom)}</span>`).join("")}</div>` : ""}
     <div class="sec">Alliés et partenaires</div>
     <p style="font-size:14.5px">${esc(f.allies)}</p>
     <div class="sec">Dernière actualité</div>
@@ -514,18 +628,42 @@ function openFiche(id){
   document.body.style.overflow = "hidden";
   $("#pan .close").onclick = closeFiche;
   $("#tomap").onclick = () => { closeFiche(); go("carte"); focusCountry(f); };
+  document.querySelectorAll("#pan .plink").forEach(s => s.onclick = () => openPoint(s.dataset.p));
+  $("#pan").scrollTop = 0;
+}
+const byPt = {}; POINTS.forEach(p => byPt[p.id] = p);
+function openPoint(id){
+  const p = byPt[id]; if(!p) return;
+  const f = p.fiche && byId[p.fiche];
+  $("#pan").innerHTML = `
+    <div class="grab"></div>
+    <div class="fhead"><span class="fl">⚓</span>
+      <div><h3>${esc(p.nom)}</h3><span class="tag" style="background:var(--acc)">${esc(p.cat)}</span></div>
+      <button class="close" aria-label="Fermer">✕</button></div>
+    <p class="lead" style="margin-top:14px">${esc(p.txt)}</p>
+    <div class="sec">Pourquoi c’est stratégique</div>
+    <div class="actu">${esc(p.enjeu)}</div>
+    <button class="btn" id="ptmap">Voir sur la carte</button>
+    ${f ? `<button class="btn ghost" id="ptfiche">${f.drapeau} Fiche ${esc(f.nom)}</button>` : ""}`;
+  $("#sheet").classList.add("on"); document.body.style.overflow = "hidden";
+  $("#pan .close").onclick = closeFiche;
+  $("#ptmap").onclick = () => { closeFiche(); go("carte"); focusPoint(p); };
+  if(f) $("#ptfiche").onclick = () => openFiche(f.id);
   $("#pan").scrollTop = 0;
 }
 function closeFiche(){ $("#sheet").classList.remove("on"); document.body.style.overflow = ""; if($("#v-fiches").classList.contains("on")) renderFiches(); }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet") closeFiche(); });
 
 /* ---------- carte ---------- */
-let svg, g, path, zoom, countries, hiddenRegions = new Set();
+let svg, g, gp, path, proj, zoom, countries, hiddenRegions = new Set(), showPts = true;
 function legend(){
   $("#legend").innerHTML = Object.entries(REGIONS).map(([r,c]) =>
-    `<span data-r="${esc(r)}" class="${hiddenRegions.has(r)?"off":""}"><i style="background:${c}"></i>${esc(r)}</span>`).join("");
+    `<span data-r="${esc(r)}" class="${hiddenRegions.has(r)?"off":""}"><i style="background:${c}"></i>${esc(r)}</span>`).join("")
+    + `<span data-r="__pts" class="${showPts?"":"off"}"><i style="background:#fff;transform:rotate(45deg);border:2px solid var(--acc)"></i>Points stratégiques</span>`;
   document.querySelectorAll("#legend span").forEach(s => s.onclick = () => {
-    const r = s.dataset.r; hiddenRegions.has(r) ? hiddenRegions.delete(r) : hiddenRegions.add(r);
+    const r = s.dataset.r;
+    if(r === "__pts"){ showPts = !showPts; if(gp) gp.style("display", showPts ? null : "none"); legend(); return; }
+    hiddenRegions.has(r) ? hiddenRegions.delete(r) : hiddenRegions.add(r);
     legend(); paint();
   });
 }
@@ -548,6 +686,14 @@ function focusCountry(f){
   tip(`${f.drapeau} <b>${esc(f.nom)}</b> — <a href="#" id="tipopen" style="color:var(--acc)">ouvrir la fiche</a>`);
   $("#tipopen").onclick = e => { e.preventDefault(); openFiche(f.id); };
 }
+function focusPoint(p){
+  if(!svg || !proj) return;
+  const [x,y] = proj(p.c), k = 4, W = 960, H = 500;
+  svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - k*x, H/2 - k*y).scale(k));
+  g.selectAll("path").classed("sel", false);
+  tip(`⚓ <b>${esc(p.nom)}</b> — <a href="#" id="tipopen" style="color:var(--acc)">en savoir plus</a>`);
+  $("#tipopen").onclick = e => { e.preventDefault(); openPoint(p.id); };
+}
 async function initMap(){
   legend();
   if(typeof d3 === "undefined" || typeof topojson === "undefined"){
@@ -559,7 +705,7 @@ async function initMap(){
     countries = topojson.feature(world, world.objects.countries);
     countries.features = countries.features.filter(d => d.properties.name !== "Antarctica");
     const W = 960, H = 500;
-    const proj = d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]], countries);
+    proj = d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]], countries);
     path = d3.geoPath(proj);
     svg = d3.select("#map").attr("viewBox", `0 0 ${W} ${H}`);
     svg.append("rect").attr("width",W).attr("height",H).attr("fill","#0b1524");
@@ -572,8 +718,13 @@ async function initMap(){
         else tip(`<b>${esc(d.properties.name)}</b> — pas encore de fiche pour ce pays.`);
       });
     paint();
+    gp = g.append("g");
+    const pt = gp.selectAll("g").data(POINTS).join("g").attr("class","pt").attr("transform", p => `translate(${proj(p.c)})`)
+      .on("click", (ev, p) => { ev.stopPropagation(); openPoint(p.id); });
+    pt.append("circle").attr("r", 9).attr("fill", "transparent");
+    pt.append("rect").attr("x",-3.6).attr("y",-3.6).attr("width",7.2).attr("height",7.2).attr("transform","rotate(45)").attr("fill","#fff").attr("stroke","#f2c14e").attr("stroke-width",1.6);
     zoom = d3.zoom().scaleExtent([1,10]).translateExtent([[0,0],[W,H]])
-      .on("zoom", ev => { g.attr("transform", ev.transform); g.selectAll("path").attr("stroke-width", 0.5/ev.transform.k); });
+      .on("zoom", ev => { const k = ev.transform.k; g.attr("transform", ev.transform); g.selectAll("path").attr("stroke-width", 0.5/k); gp.selectAll("g.pt").attr("transform", p => `translate(${proj(p.c)}) scale(${1/Math.sqrt(k)})`); });
     svg.call(zoom);
     $("#zin").onclick = () => svg.transition().call(zoom.scaleBy, 1.6);
     $("#zout").onclick = () => svg.transition().call(zoom.scaleBy, 1/1.6);
@@ -672,6 +823,24 @@ function startFlash(){
   show();
 }
 
+/* ---------- comprendre ---------- */
+let ongletC = "Notions";
+function renderComprendre(){
+  const tabs = ["Notions","Points stratégiques","Alliances"];
+  $("#chipsC").innerHTML = tabs.map(t => `<button class="chip ${t===ongletC?"on":""}" data-t="${t}">${t}</button>`).join("");
+  document.querySelectorAll("#chipsC .chip").forEach(c => c.onclick = () => { ongletC = c.dataset.t; renderComprendre(); });
+  let h = "";
+  if(ongletC === "Notions"){
+    h = `<p class="sub">Les idées clés pour lire les rapports de force entre États.</p>` + NOTIONS.map(n => `<details class="acc"><summary>${esc(n.t)}</summary><p>${esc(n.d)}</p><div class="ex"><b>Exemple :</b> ${esc(n.ex)}</div></details>`).join("");
+  } else if(ongletC === "Points stratégiques"){
+    h = `<p class="sub">Détroits, canaux et routes par où passe le commerce mondial. Ils sont marqués d’un losange sur la carte.</p>` + POINTS.map(p => `<details class="acc"><summary>⚓ ${esc(p.nom)} <small>${esc(p.cat)}</small></summary><p>${esc(p.txt)}</p><div class="ex"><b>Enjeu :</b> ${esc(p.enjeu)}</div><button class="btn ghost" data-pmap="${p.id}">Voir sur la carte</button></details>`).join("");
+  } else {
+    h = `<p class="sub">Les organisations et alliances qui structurent le monde.</p>` + ALLIANCES.map(a => `<details class="acc"><summary>${esc(a.s)} <small>${esc(a.type)}</small></summary><p><b>${esc(a.n)}</b></p><div class="facts"><div><span>Création</span>${esc(a.date)}</div><div><span>Membres</span>${esc(a.m)}</div></div><p>${esc(a.d)}</p><div class="ex"><b>Enjeu actuel :</b> ${esc(a.enjeu)}</div></details>`).join("");
+  }
+  $("#listC").innerHTML = h;
+  document.querySelectorAll("[data-pmap]").forEach(b => b.onclick = () => { go("carte"); focusPoint(byPt[b.dataset.pmap]); });
+}
+
 /* ---------- veille ---------- */
 let filtreV = "Tous";
 const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
@@ -691,7 +860,7 @@ function renderVeille(){
 
 /* ---------- démarrage ---------- */
 let VEILLE_MAJ = MAJ;
-renderFiches(); renderVeille(); initMap();
+renderFiches(); renderVeille(); renderComprendre(); initMap();
 fetch("veille.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(d => {
   if(d && Array.isArray(d.articles) && d.articles.length){
     VEILLE.length = 0; d.articles.forEach(x => VEILLE.push(x));
